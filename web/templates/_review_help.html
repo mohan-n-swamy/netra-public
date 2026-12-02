@@ -1,0 +1,20 @@
+<dialog class="confirm" id="how" aria-labelledby="howTitle"></dialog>
+<script>
+(function(){
+  var steps=[['Choose a case','Open the review queue and select an FieldSpecialist and date. Each saved photo version has its own review.'],['Inspect both photos','Select a photo to open it uncropped. Use + / − or the wheel to zoom, drag to pan and double-click to magnify or reset.'],['Answer the required checks',{{ ('Each listed check explains why it needs your attention. Answer only these checks; all others remain not human-reviewed.' if review_mode|default('') == 'focused' else 'Independent calibration cases require every question without model hints. Focused cases show only checks needing a decision and why.')|tojson }}+' Unable to assess is not a pass. Observation-only checks never authorize a penalty.'],['Lock the review','Choose a fixed failure reason or an inability reason where needed. Lock becomes available when all required answers are complete and model evaluation is ready. Saved answers are read-only.'],['Compare, then move on','After a successful lock, open the saved results. Adjudicators and administrators can compare the model answers. Check the separate penalty status, then return to the queue.']];
+  var index=0,dialog=document.getElementById('how'),opener=document.getElementById('howBtn');
+  function render(){
+    dialog.replaceChildren();var h=document.createElement('h2');h.id='howTitle';h.textContent='How review works';
+    var list=document.createElement('ol');list.className='steps';var li=document.createElement('li');var number=document.createElement('span');number.className='sn';number.textContent=index+1;var content=document.createElement('div');var title=document.createElement('p');title.className='sub';title.textContent=steps[index][0];var body=document.createElement('p');body.className='note';body.textContent=steps[index][1];content.append(title,body);li.append(number,content);list.append(li);
+    var dots=document.createElement('div');dots.className='dots';dots.setAttribute('aria-hidden','true');steps.forEach((_,i)=>{var dot=document.createElement('span');dot.classList.toggle('on',i===index);dots.append(dot);});
+    var sr=document.createElement('p');sr.className='sr';sr.setAttribute('aria-live','polite');sr.textContent='Step '+(index+1)+' of '+steps.length;
+    var row=document.createElement('div');row.className='row';
+    function button(label,action,cls){var b=document.createElement('button');b.type='button';b.className='ui-btn '+cls;b.textContent=label;b.dataset.h=label.toLowerCase();b.onclick=action;row.append(b);return b;}
+    button('Close',()=>dialog.close(),'ui-btn--ghost');if(index)button('Back',()=>{index--;render();},'ui-btn--secondary');
+    var next=index<steps.length-1?button('Next',()=>{index++;render();},'ui-btn--primary'):button('Replay',()=>{index=0;render();},'ui-btn--secondary');
+    if(index===steps.length-1)button('Done',()=>dialog.close(),'ui-btn--primary');
+    dialog.append(h,list,dots,sr,row);if(dialog.open)next.focus();
+  }
+  opener.onclick=()=>{index=0;render();dialog.showModal();};dialog.addEventListener('close',()=>opener.focus());
+})();
+</script>

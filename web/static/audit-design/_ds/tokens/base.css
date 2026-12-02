@@ -1,0 +1,30 @@
+/* Minimal element defaults so a bare page already looks like the brand. */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:var(--type-body);color:var(--text-body);background:var(--surface-page);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+/* Rule 13: figures align down every column, "never overridden". Every --type-*
+   token is a font: shorthand, and font: resets font-variant-numeric to normal, so
+   this declaration must win the cascade against every later class rule. The
+   !important is the rule's literal semantics, not a shortcut. */
+*,*::before,*::after{font-variant-numeric:tabular-nums!important}
+/* Rule 14: structure comes from hairlines. */
+.gr-hairline{border:0;border-top:var(--hairline) solid var(--border-default);margin:var(--sp-5) 0}
+.gr-tick{display:block;width:var(--label-gutter);height:var(--ink-tick);background:var(--type-ink)}
+.gr-answer{font:var(--type-answer);color:var(--text-heading);margin:0;max-width:var(--measure);text-wrap:pretty}
+.gr-section-label{font:var(--type-section-label);letter-spacing:var(--tracking-section);text-transform:uppercase;color:var(--text-muted)}
+.gr-copyright{font:var(--font-weight-regular) var(--ft-2)/var(--lh-body) var(--font-brand);color:var(--text-faint);text-align:right;max-width:none;margin:var(--sp-5) 0 0}
+.gr-footer{border-top:var(--hairline) solid var(--border-subtle);padding-top:var(--sp-4);margin-top:var(--sp-6)}
+.gr-footer summary{font:var(--type-section-label);letter-spacing:var(--tracking-section);text-transform:uppercase;color:var(--text-muted);cursor:pointer}
+.gr-footer[open] summary{margin-bottom:var(--sp-4)}
+h1,h2,h3,h4{color:var(--text-heading);margin:0 0 var(--space-md);text-wrap:pretty}
+h1{font:var(--type-h1)}h2{font:var(--type-h2)}h3{font:var(--type-h3)}h4{font:var(--type-h4)}
+p{margin:0 0 var(--space-md);max-width:68ch;text-wrap:pretty}
+a{color:var(--text-link);text-decoration:none;border-bottom:1px solid color-mix(in oklab,var(--text-link) 40%,transparent);transition:var(--transition-control)}
+a:hover{color:var(--text-link-hover);border-bottom-color:currentColor}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+small{font:var(--type-caption);color:var(--text-muted)}
+code,kbd{font-family:var(--font-mono);font-size:.9em}
+hr{border:0;border-top:1px solid var(--border-subtle);margin:var(--space-xl) 0}
+table{border-collapse:collapse;width:100%}
+th{text-align:left;font:var(--type-label);color:var(--text-muted);text-transform:uppercase;letter-spacing:var(--tracking-caps)}
+::selection{background:color-mix(in oklab,var(--accent) 30%,transparent)}

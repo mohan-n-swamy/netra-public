@@ -1,0 +1,6 @@
+<fieldset class="ui-field"><legend class="ui-field__label">Shifts</legend>
+<details><summary class="ui-input">{{ filters.get('shifts',[])|join(', ') or 'All shifts' }}</summary>
+<div style="display:flex;flex-wrap:wrap;gap:var(--sp-3)">
+{% for shift in ['S1','S2','S3','P1','P2','Unknown'] %}<label><input type="checkbox" name="shifts" value="{{ shift }}"{% if shift in filters.get('shifts',[]) %} checked{% endif %}> {{ shift }}</label>{% endfor %}
+</div><span class="note">No selection includes all shifts.</span>
+<button class="ui-btn ui-btn--ghost" type="submit" name="all_shifts" value="1">All shifts</button></details></fieldset>

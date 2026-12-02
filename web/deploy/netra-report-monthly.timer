@@ -1,0 +1,10 @@
+[Unit]
+Description=Netra monthly report on the first at 00:15 IST
+
+[Timer]
+OnCalendar=*-*-01 00:15:00 Asia/Kolkata
+Persistent=false
+Unit=netra-report-monthly.service
+
+[Install]
+WantedBy=timers.target

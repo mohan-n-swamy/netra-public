@@ -1,0 +1,14 @@
+[Unit]
+Description=Netra previous-day audit report and authenticated FieldSpecialist CSV link to Slack
+After=docker.service network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+# Root-owned 0600 file containing only SLACK_BOT_TOKEN; never echo its contents.
+EnvironmentFile=/opt/netra/report-slack.env
+ExecStart=/usr/bin/docker exec -e SLACK_BOT_TOKEN netra-app python -m netra.audit_notify --date yesterday --delivery link --send
+TimeoutStartSec=300
+
+[Install]
+WantedBy=multi-user.target

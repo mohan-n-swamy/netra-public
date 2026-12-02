@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Netra{% endblock %} · Northstar Operations</title>
+<link rel="icon" href="{{ root }}/static/audit-design/_ds/assets/emblem-brand.png">
+<link rel="stylesheet" href="{{ root }}/static/vendor/montserrat.css">
+{% for sheet in ['fonts','ladder','colors','typography','spacing','radius','elevation','motion','base'] %}
+<link rel="stylesheet" href="{{ root }}/static/audit-design/_ds/tokens/{{ sheet }}.css">
+{% endfor %}
+<link rel="stylesheet" href="{{ root }}/static/audit-design/_ds/components/components.css">
+<link rel="stylesheet" href="{{ root }}/static/audit-design/reports.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('netra-theme')==='dark'?'dark':'light'}catch(e){}</script>
+{% block head %}{% endblock %}
+</head>
+<body data-type="daily">
+<div class="app">
+{% include '_audit_nav.html' %}
+<main id="capture">{% block content %}{% endblock %}</main>
+</div>
+{% block overlay %}{% endblock %}
+<script src="{{ root }}/static/audit-design/shell.js" defer></script>
+{% block scripts %}{% endblock %}
+</body></html>

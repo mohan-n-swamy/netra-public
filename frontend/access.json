@@ -1,0 +1,26 @@
+{
+  "_note": "Role-based access map read by server.py only (never served to browser). Configure for your organization.",
+  "superAdmins": [
+    "quality.lead@ops.example.org",
+    "operator@ops.example.org"
+  ],
+  "admins": [
+    "admin1@ops.example.org",
+    "admin2@ops.example.org"
+  ],
+  "auditors": {
+    "auditor1@ops.example.org": "Auditor A",
+    "auditor2@ops.example.org": "Auditor B"
+  },
+  "names": {
+    "quality.lead@ops.example.org": "Quality Lead",
+    "operator@ops.example.org": "Operations Lead",
+    "admin1@ops.example.org": "Shift Admin 1",
+    "admin2@ops.example.org": "Shift Admin 2"
+  },
+  "localUser": "quality.lead@ops.example.org",
+  "tokenRefreshers": [
+    "auditor1@ops.example.org",
+    "auditor2@ops.example.org"
+  ]
+}

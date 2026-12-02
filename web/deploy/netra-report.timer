@@ -1,0 +1,11 @@
+[Unit]
+Description=Netra previous-day report at 09:15 IST
+
+[Timer]
+OnCalendar=*-*-* 09:15:00 Asia/Kolkata
+# A missed daily cutoff needs its exact --date; never freeze an incomplete current day.
+Persistent=false
+Unit=netra-report.service
+
+[Install]
+WantedBy=timers.target

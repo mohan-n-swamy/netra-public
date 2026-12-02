@@ -1,0 +1,13 @@
+[Unit]
+Description=Renew the Scheduler token every six hours
+
+[Timer]
+OnCalendar=*-*-* 03:00:00 Asia/Kolkata
+OnCalendar=*-*-* 09:00:00 Asia/Kolkata
+OnCalendar=*-*-* 15:00:00 Asia/Kolkata
+OnCalendar=*-*-* 21:00:00 Asia/Kolkata
+Persistent=true
+Unit=netra-harvest.service
+
+[Install]
+WantedBy=timers.target

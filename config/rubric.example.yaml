@@ -1,0 +1,23 @@
+# Declarative Multimodal Vision Compliance Rubric (Uniform, PPE, Food Safety, or SOP)
+domain: "field_ppe_and_grooming"
+uploaded_cell:
+  key: "uploaded"
+  label: "Check-In Photo Uploaded"
+  weight: 2
+vision_cells:
+  - key: "id_badge_visible"
+    label: "Company ID Badge Visible"
+    weight: 1
+    prompt_rule: "PASS if an official lanyard or clip-on ID badge is clearly visible on torso; FAIL if absent; CANNOT_ASSESS if torso cropped."
+  - key: "safety_vest_or_uniform"
+    label: "Approved Uniform / Hi-Vis Vest"
+    weight: 1
+    prompt_rule: "PASS if wearing clean standard uniform shirt or hi-vis vest; FAIL if casual tee/hoodie."
+  - key: "protective_footwear"
+    label: "Closed-Toe Safety Footwear"
+    weight: 1
+    prompt_rule: "PASS if closed-toe work shoes/boots worn; FAIL if sandals/open-toe; CANNOT_ASSESS if feet not in frame."
+  - key: "gloves_or_hand_hygiene"
+    label: "Hand Hygiene / Clean Gloves"
+    weight: 1
+    prompt_rule: "PASS if hands/nails clean or intact nitrile gloves worn; FAIL if visibly soiled or torn."

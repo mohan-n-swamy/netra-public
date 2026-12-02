@@ -1,0 +1,22 @@
+# Netra Review webapp — FastAPI service deps (mirrors voc-control-tower stack).
+# floor: web framework — rungs 1-4 don't deliver (stdlib can't do OAuth+Jinja+async;
+# nothing web in the core scorer manifest). FastAPI chosen to mirror voc-control-tower. dep-ok.
+fastapi==0.136.3
+uvicorn[standard]==0.49.0
+jinja2
+psycopg[binary]
+httpx
+# floor: requests + dotenv — rung 4 fails for the web image specifically. The review
+# app imports netra.penalty_client / netra.config at runtime for the penalty
+# write-back on /api/review/submit; that chain needs both. httpx (already here) could
+# serve the POST, but rewriting penalty_client onto it would fork the client from the
+# scorer, which uses requests — two HTTP clients to maintain for one call site. Both
+# are already pinned in the root requirements.txt, so this adds no new supply-chain
+# surface, it only makes the web image match the scorer. dep-ok (Mohan, 2026-07-29).
+requests==2.34.2
+python-dotenv==1.0.1
+# floor: boto3 — the ops EKS deployment has no disk; the pasted scheduler token is
+# stored at an s3:// SCHEDULER_TOKEN_PATH shared with the scorer CronJob (IRSA auth).
+boto3>=1.35.20,<2
+# review-v2 photo quality check (blur / darkness) before any AI call
+Pillow==10.4.0

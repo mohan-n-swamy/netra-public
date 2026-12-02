@@ -1,0 +1,70 @@
+/* Netra design tokens — NorthstarOps brand canon (company-brand skill) on a dark
+   review-tool surface. Brand colors verbatim; status colors from the UI palette
+   (NOT repurposed brand). Single source of truth for all pages — DRY. */
+:root {
+  /* ORG brand (canonical hex — do not invent shades) */
+  --brand-orange: #F7941D;   /* accent · CTA · headlines (large only on light) */
+  --brand-green:  #17A578;   /* success · PASS */
+  --brand-grey:   #616262;   /* body on light */
+
+  /* Dark surface (matches the P0 login) */
+  --bg:        #0B0D10;   /* page */
+  --panel:     #14181D;   /* cards / panels */
+  --panel-2:   #1B2026;   /* nested / hover */
+  --line:      #262C33;   /* hairlines / borders */
+  --ink:       #E8ECF1;   /* primary text on dark */
+  --ink-soft:  #9AA0A7;   /* secondary text */
+  --ink-faint: #6E7682;   /* tertiary / meta */
+
+  /* Verdict status (UI status palette — green is the brand green; fail/amber are UI) */
+  --pass:      #17A578;   /* PASS  (= ui-green) */
+  --pass-bg:   rgba(23,165,120,.14);
+  --fail:      #FF5A46;   /* FAIL  (UI error, lifted for dark contrast) */
+  --fail-bg:   rgba(255,90,70,.13);
+  --ca:        #E5A33D;   /* CANNOT_ASSESS (UI warning/amber) */
+  --ca-bg:     rgba(229,163,61,.14);
+
+  /* Bucket accents */
+  --b-penalty: #FF5A46;   /* sidelane · real penalty (high stakes) */
+  --b-control: #17A578;   /* control · pass sample */
+  --b-indet:   #E5A33D;   /* indeterminate */
+  --b-hist:    #6E7682;   /* historical · drift */
+
+  --font: "Montserrat", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --radius: 12px;
+}
+
+*,*::before,*::after { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--font); -webkit-font-smoothing: antialiased;
+  /* Document type scale, base 14px */
+  font-size: 14px; line-height: 1.5;
+}
+h1 { font: 700 29px/1.2 var(--font); margin: 0 0 4px; }
+h2 { font: 600 22px/1.25 var(--font); margin: 0 0 4px; }
+h3 { font: 600 18px/1.3 var(--font); margin: 0 0 4px; }
+.small  { font-size: 11px; color: var(--ink-soft); }
+.meta   { font: 500 11px/1.4 var(--font-mono); color: var(--ink-faint); letter-spacing: .03em; }
+a { color: var(--brand-green); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* Verdict chip — pill, colored text on tinted bg */
+.chip { display:inline-flex; align-items:center; gap:6px; padding:3px 10px; border-radius:999px;
+        font:700 11px/1 var(--font); letter-spacing:.04em; text-transform:uppercase; }
+.chip.pass { color: var(--pass); background: var(--pass-bg); }
+.chip.fail { color: var(--fail); background: var(--fail-bg); }
+.chip.ca   { color: var(--ca);   background: var(--ca-bg); }
+
+/* KPI / panel cards — 2px TOP accent border (ORG dashboard pattern) */
+.card { background: var(--panel); border: 1px solid var(--line); border-top: 2px solid var(--brand-orange);
+        border-radius: var(--radius); padding: 18px 20px; }
+.card.green { border-top-color: var(--brand-green); }
+
+/* Buttons */
+.btn { font:700 14px/1 var(--font); border-radius:999px; padding:11px 20px; border:1px solid var(--line);
+       background: var(--panel-2); color: var(--ink); cursor:pointer; }
+.btn.primary { background: var(--brand-orange); color:#1a1206; border-color: var(--brand-orange); }
+.btn.primary:hover { filter: brightness(1.06); }
+.btn:disabled { opacity:.5; cursor:not-allowed; }

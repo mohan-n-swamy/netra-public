@@ -1,0 +1,8 @@
+{% macro number(value) -%}{% if value is defined and value is not none %}{{ '{:,}'.format(value) }}{% else %}<span class="un">Unavailable</span>{% endif %}{%- endmacro %}
+{% macro fraction(n, d) -%}{% if n is defined and d is defined and n is not none and d %}{{ number(n) }} / {{ number(d) }} <span class="share">({{ '%.2f'|format(100*n/d) }}%)</span>{% else %}<span class="un">Unavailable</span>{% endif %}{%- endmacro %}
+{% macro money(value) -%}{% if value is defined and value is not none %}${{ '%.6f'|format(value|float) }}{% else %}<span class="un">Unavailable</span>{% endif %}{%- endmacro %}
+{% macro label(title, note='') -%}<div class="lab"><span class="gr-section-label">{{ title }}</span>{% if note %}<span class="note">{{ note }}</span>{% endif %}</div>{%- endmacro %}
+{% macro state(value) -%}
+{% set names={'PASS':'Pass','FAIL':'Potential violation','CANNOT_ASSESS':'Unable to audit','error':'Audit error','missing_photos':'Incomplete photos','ok':'Completed','present':'Present','absent':'Absent','unknown':'Unknown','reviewed':'Reviewed','pending':'Pending review','not_required':'Not queued','awaiting_ai':'Awaiting AI'} %}
+<span class="st {% if value in ['PASS','ok','reviewed'] %}st--ok{% elif value == 'FAIL' %}st--bad{% elif value in ['CANNOT_ASSESS','pending','missing_photos','error'] %}st--warn{% else %}st--na{% endif %}">{{ names.get(value, value or 'Unavailable') }}</span>
+{%- endmacro %}

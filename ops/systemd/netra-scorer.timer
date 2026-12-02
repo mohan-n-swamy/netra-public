@@ -1,0 +1,18 @@
+# Netra scorer schedule — every 15 min, incremental (2026-10-09). The paired runner
+# refreshes attendance/photos and reuses results for unchanged rubric/photo bytes.
+# Cached errors remain unresolved unless explicitly retried. systemd prevents
+# overlapping service starts; the runner also holds a PostgreSQL advisory lock.
+# Install to /etc/systemd/system/netra-scorer.timer, then:
+#   systemctl daemon-reload && systemctl enable --now netra-scorer.timer
+# Token: netra-harvest.timer renews the scheduler JWT every six hours (03/09/15/21 IST).
+[Unit]
+Description=Run Netra scorer every 15 min (incremental: only new submissions)
+
+[Timer]
+OnCalendar=*:0/15
+# If the VPS was down at fire time, run once on next boot.
+Persistent=true
+Unit=netra-scorer.service
+
+[Install]
+WantedBy=timers.target

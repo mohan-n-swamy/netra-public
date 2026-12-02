@@ -1,0 +1,30 @@
+# Netra scorer — one-shot batch unit. Triggered by netra-scorer.timer every 15 minutes.
+# Install to /etc/systemd/system/netra-scorer.service on the VPS.
+#
+# Runs the scorer container in the VOC-CT compose project so dual-write reaches
+# netra-db. --rm cleans the one-shot container; the named volume keeps SQLite + token.
+[Unit]
+Description=Netra paired appearance audits and attendance
+After=docker.service network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/voc-control-tower
+# Apply additive schema migrations before the new runner starts.
+ExecStartPre=/usr/bin/docker compose \
+  -f docker-compose.yml \
+  -f /opt/netra/web/deploy/voc-ct-netra.compose.yml \
+  -f /opt/netra/web/deploy/voc-ct-netra-scorer.compose.yml \
+  run --rm netra-scorer python -m web.dbmig.migrate
+# The paired runner populates the review queue; do not run the legacy sampler.
+ExecStart=/usr/bin/docker compose \
+  -f docker-compose.yml \
+  -f /opt/netra/web/deploy/voc-ct-netra.compose.yml \
+  -f /opt/netra/web/deploy/voc-ct-netra-scorer.compose.yml \
+  run --rm netra-scorer
+# Retain the existing four-hour ceiling for downloads and both provider calls.
+TimeoutStartSec=14400
+
+[Install]
+WantedBy=multi-user.target

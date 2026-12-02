@@ -1,0 +1,79 @@
+# Netra-review services to ADD to voc-control-tower's docker-compose.yml.
+# Mounted inside VOC CT at app.example.org/netra. Own Postgres (data isolation),
+# shares VOC CT's networks (voc-ct-net for the auth-gate, proxy-net for nginx).
+#
+# Merge these two services into voc-control-tower/docker-compose.yml (or include via
+# `docker compose -f docker-compose.yml -f netra.compose.yml up`). Add NETRA_PG_PASSWORD
+# to /opt/voc-control-tower/.env.
+services:
+  netra-db:
+    image: postgres:16-alpine
+    container_name: netra-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: netra
+      POSTGRES_USER: netra_app
+      POSTGRES_PASSWORD: ${NETRA_PG_PASSWORD}
+    volumes:
+      - netra-pgdata:/var/lib/postgresql/data
+    networks: [voc-ct_voc-ct-net]
+    # NO `ports:` block — Postgres is reachable ONLY on the internal voc-ct-net, never
+    # bound to a host port. Do not add a host binding (security review 2026-06-26). If the
+    # scorer's dual-write runs off-host, tunnel over SSH rather than exposing 5432.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U netra_app -d netra"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  netra-app:
+    build:
+      context: ../netra            # path to the netra repo from voc-control-tower/
+      dockerfile: web/Dockerfile
+    container_name: netra-app
+    restart: unless-stopped
+    environment:
+      NETRA_DATABASE_URL: postgresql://netra_app:${NETRA_PG_PASSWORD}@netra-db:5432/netra
+      NETRA_ROOT_PATH: /netra
+      # Roles (reviewer/adjudicator/viewer) resolved from VOC CT's rbac.user_role, which
+      # lives in voc_control_tower (a DIFFERENT DB) — read over this dedicated read-only DSN
+      # (role netra_rbac_ro, SELECT on rbac.user_role only). Unset/unreachable -> everyone
+      # degrades to viewer (fail-safe).
+      NETRA_RBAC_DATABASE_URL: postgresql://netra_rbac_ro:${NETRA_RBAC_PASSWORD}@voc-ct-db:5432/voc_control_tower
+      # build stamp so /healthz reports the served commit (served==built proof)
+      NETRA_BUILD_ID: ${NETRA_BUILD_ID:-dev}
+      # Defense-in-depth: app rejects requests without this key (only nginx injects it).
+      # MUST equal the X-Internal-Key nginx sets ($voc_internal_key = VOC_CT_INTERNAL_API_KEY),
+      # so reference that var directly — a separate NETRA_INTERNAL_KEY drifted and 401'd every
+      # /netra/ request (2026-10-09).
+      NETRA_INTERNAL_KEY: ${VOC_CT_INTERNAL_API_KEY}
+      # Scheduler-token paste UI (/netra/scheduler-token) writes here. SAME host file the
+      # SCORER reads (/opt/netra/data/scheduler-token.json) — so a paste in the webapp
+      # reaches the scorer's next run. Path must match the scorer's SCHEDULER_TOKEN_PATH.
+      SCHEDULER_TOKEN_PATH: /app/data/scheduler-token.json
+    volumes:
+      # Shared host data dir — same bind-mount the scorer uses, so the pasted token lands
+      # where the scorer reads it. Webapp only WRITES the token; scorer reads + uses it.
+      - /opt/netra/data:/app/data
+    # voc-ct-net → reach netra-db + co-located auth-gate. proxy-net → nginx-proxy can
+    # resolve netra-app as an upstream. nginx uses a variable-form upstream ($upstream_netra,
+    # 2026-07-21), so a recreated netra-app is picked up WITHOUT restarting nginx-proxy
+    # (verified 2026-10-09) — don't restart it; that blips every site on the box.
+    networks: [voc-ct_voc-ct-net, proxy-net]
+    depends_on:
+      netra-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8011/healthz').status==200 else 1)\""]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+networks:
+  voc-ct_voc-ct-net:        # the real network name created by voc-ct's compose project
+    external: true
+  proxy-net:
+    external: true
+
+volumes:
+  netra-pgdata:

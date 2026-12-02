@@ -1,0 +1,29 @@
+/* Spacing. Every value sits on the phi space ladder in tokens/ladder.css
+   (golden rule 8): 2.4 / 3.8 / 6.1 / 9.9 / 16 / 25.9 / 41.9 / 67.8 / 109.7 / 177.5.
+   The semantic aliases below are snapped onto those rungs; several now share a
+   rung, which rule 8 endorses (fewer sizes). Prefer --sp-N in new work. */
+:root{
+--space-3xs:var(--sp-2);
+--space-2xs:var(--sp-3);
+--space-xs:var(--sp-3);
+--space-sm:var(--sp-4);
+--space-md:var(--sp-4);
+--space-lg:var(--sp-5);
+--space-xl:var(--sp-5);
+--space-2xl:var(--sp-6);
+--space-3xl:var(--sp-6);
+--space-4xl:var(--sp-7);
+--space-5xl:var(--sp-7);
+--space-6xl:var(--sp-8);
+/* layout */
+--layout-max:1280px;
+--layout-measure:var(--measure);
+--layout-desktop-min:1280px;/* golden rule 4a: desktop chrome holds this floor */
+--layout-gutter:var(--space-xl);
+--rail-width:236px;
+--header-height:64px;
+/* control heights */
+--control-sm:32px;--control-md:40px;--control-lg:48px;
+/* minimal visual indicators — golden rule 8 */
+--meter-height:4px;--bar-height:10px;
+}

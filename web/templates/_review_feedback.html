@@ -1,0 +1,19 @@
+{% if review_item_id and can_review %}
+<section class="sec" id="reviewFeedback" data-item="{{ review_item_id }}" data-root="{{ root }}">
+  <div class="lab"><span class="gr-section-label">Observations and comments</span><span class="note">Optional · saved separately from your verdicts</span></div>
+  <div class="body">
+    <p class="note">Record grooming observations or a problem with Netra. These entries do not change the audit result or create a penalty. Only your own notes appear here.</p>
+    <label class="reason-label" for="groomingIssues">Grooming issues · choose one or more</label>
+    <select class="ui-input" id="groomingIssues" multiple size="4" aria-describedby="issueHint"></select>
+    <p class="note" id="issueHint">Use Ctrl or Command to choose several issues. Saved observations appear below.</p>
+    <button class="ui-btn ui-btn--secondary" type="button" id="saveIssues">Save observations</button>
+    <ul id="savedIssues" class="note"></ul>
+    <label class="reason-label" for="reviewComment">Comment about this review or a Netra bug</label>
+    <textarea class="ui-input" id="reviewComment" rows="3" maxlength="2000"></textarea>
+    <button class="ui-btn ui-btn--secondary" type="button" id="saveComment">Save comment</button>
+    <p class="note" id="feedbackStatus" role="status" aria-live="polite"></p>
+    <ul id="savedComments" class="note"></ul>
+    <a class="ui-btn ui-btn--ghost" href="{{ root }}/feedback">View comments and issue reports</a>
+  </div>
+</section>
+{% endif %}

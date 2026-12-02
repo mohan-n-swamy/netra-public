@@ -1,0 +1,14 @@
+# Scheduler-token harvest (ops/harvest_job.py) for the netra-scheduler-token CronJob.
+# Playwright's image already carries Chromium and its system libraries. Kept apart from the app and
+# scorer images on purpose: the browser stack never ships into a scoring or web container.
+# DELETE with ops/harvest_scheduler_token.py the day Scheduler offers a refresh route or service token.
+FROM mcr.microsoft.com/playwright/python:v1.48.0-jammy
+WORKDIR /app
+ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
+COPY requirements.txt requirements-tools.txt /app/
+RUN grep -ivE '^(pytest|mypy|ruff)' /app/requirements.txt > /app/req.prod.txt \
+    && pip install -r /app/req.prod.txt -r /app/requirements-tools.txt
+COPY netra/ /app/netra/
+COPY ops/harvest_scheduler_token.py ops/harvest_job.py /app/ops/
+USER pwuser
+CMD ["python", "ops/harvest_job.py"]

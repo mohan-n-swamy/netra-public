@@ -1,0 +1,257 @@
+# Netra batch jobs on app-ops-cluster, mirroring the VPS systemd timers. All ship
+# SUSPENDED: unsuspend only at cutover, after the matching VPS timer is stopped, or both
+# stacks score (paid OpenAI calls) and post the same Slack reports.
+#
+#   netra-scorer          every 15 min   netra.audit_run --models both   (netra-scorer.timer)
+#   netra-quota-recovery  hourly at :08  netra.quota_recovery            (netra-quota-recovery.timer)
+#   netra-report          daily 09:15    audit_notify --date yesterday   (netra-report.timer)
+#   netra-report-monthly  1st, 00:15     audit_notify --month previous   (netra-report-monthly.timer)
+#
+# No persistent disk: the scorer and quota recovery go through netra.scorer_job, which
+# restores netra.db + quota-recovery.json from S3, holds an S3 lock for the run and uploads
+# them back. The scheduler-token harvest is ported below (netra-scheduler-token).
+# Images: set by the deploy (kubectl set image cronjob/<name> <container>=...).
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: netra-scorer
+  namespace: ops
+  labels:
+    app: netra-scorer
+spec:
+  schedule: "*/15 * * * *"
+  timeZone: Asia/Kolkata
+  suspend: true
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 14400
+      template:
+        metadata:
+          labels:
+            app: netra-scorer
+        spec:
+          serviceAccountName: netra
+          restartPolicy: Never
+          tolerations:
+            - {key: ns, operator: Equal, value: ops, effect: NoSchedule}
+          containers:
+            - name: netra-scorer
+              image: 000000000000.dkr.ecr.ap-south-1.amazonaws.com/ops-registry/netra-scorer:latest
+              # No web.dbmig.migrate here: netra_app has no CREATE on database netra, so
+              # migrate fails even with nothing pending. Apply migrations as netra_owner.
+              command: ["python", "-m", "netra.scorer_job", "--module", "netra.audit_run", "--models", "both"]
+              envFrom:
+                - secretRef: {name: voc-ct-env}
+              env:
+                - {name: NETRA_DUAL_WRITE, value: "1"}
+                - {name: OPENAI_MODEL, value: gpt-4o}
+                - {name: NETRA_BEDROCK_SOL_MODEL_ID, valueFrom: {configMapKeyRef: {name: netra-bedrock, key: NETRA_BEDROCK_SOL_MODEL_ID, optional: true}}}
+                - {name: MAX_CONCURRENT_API_CALLS, value: "6"}
+                - {name: BLUR_LAPLACIAN_MIN, value: "10.0"}
+                - {name: DATABASE_PATH, value: /app/data/netra.db}
+                - {name: NETRA_DB_S3_URI, value: s3://example-ops-bucket/netra/scorer/netra.db}
+                - {name: SCHEDULER_TOKEN_PATH, value: s3://example-ops-bucket/netra/scheduler-token.json}
+                - {name: NETRA_REPORTS_URL, value: https://voc.ops.example.org/netra/reports}
+                # Same as the VPS today: 0 disables the configured daily spend limit.
+                - {name: DAILY_VISION_SPEND_CAP_USD, value: "0"}
+              resources:
+                requests: {cpu: 250m, memory: 512Mi}
+                limits: {cpu: "1", memory: 1Gi}
+              volumeMounts:
+                - {name: work, mountPath: /app/data}
+                - {name: tmp, mountPath: /tmp}
+          volumes:
+            - {name: work, emptyDir: {}}
+            - {name: tmp, emptyDir: {}}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: netra-quota-recovery
+  namespace: ops
+  labels:
+    app: netra-quota-recovery
+spec:
+  schedule: "8 * * * *"
+  timeZone: Asia/Kolkata
+  suspend: true
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 14400
+      template:
+        metadata:
+          labels:
+            app: netra-quota-recovery
+        spec:
+          serviceAccountName: netra
+          restartPolicy: Never
+          tolerations:
+            - {key: ns, operator: Equal, value: ops, effect: NoSchedule}
+          containers:
+            - name: netra-quota-recovery
+              image: 000000000000.dkr.ecr.ap-south-1.amazonaws.com/ops-registry/netra-scorer:latest
+              command: ["python", "-m", "netra.scorer_job", "--module", "netra.quota_recovery"]
+              envFrom:
+                - secretRef: {name: voc-ct-env}
+                - secretRef: {name: netra-jobs-env}
+              env:
+                - {name: NETRA_DUAL_WRITE, value: "1"}
+                - {name: OPENAI_MODEL, value: gpt-4o}
+                - {name: NETRA_BEDROCK_SOL_MODEL_ID, valueFrom: {configMapKeyRef: {name: netra-bedrock, key: NETRA_BEDROCK_SOL_MODEL_ID, optional: true}}}
+                - {name: MAX_CONCURRENT_API_CALLS, value: "6"}
+                - {name: BLUR_LAPLACIAN_MIN, value: "10.0"}
+                - {name: DATABASE_PATH, value: /app/data/netra.db}
+                - {name: NETRA_DB_S3_URI, value: s3://example-ops-bucket/netra/scorer/netra.db}
+                - {name: SCHEDULER_TOKEN_PATH, value: s3://example-ops-bucket/netra/scheduler-token.json}
+                - {name: NETRA_REPORTS_URL, value: https://voc.ops.example.org/netra/reports}
+                - {name: DAILY_VISION_SPEND_CAP_USD, value: "0"}
+              resources:
+                requests: {cpu: 250m, memory: 512Mi}
+                limits: {cpu: "1", memory: 1Gi}
+              volumeMounts:
+                - {name: work, mountPath: /app/data}
+                - {name: tmp, mountPath: /tmp}
+          volumes:
+            - {name: work, emptyDir: {}}
+            - {name: tmp, emptyDir: {}}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: netra-report
+  namespace: ops
+  labels:
+    app: netra-report
+spec:
+  schedule: "15 9 * * *"
+  timeZone: Asia/Kolkata
+  suspend: true
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 1800
+      template:
+        metadata:
+          labels:
+            app: netra-report
+        spec:
+          serviceAccountName: netra
+          restartPolicy: Never
+          tolerations:
+            - {key: ns, operator: Equal, value: ops, effect: NoSchedule}
+          containers:
+            - name: netra-report
+              image: 000000000000.dkr.ecr.ap-south-1.amazonaws.com/ops-registry/netra-app:latest
+              command: ["python", "-m", "netra.audit_notify", "--date", "yesterday", "--delivery", "link", "--send"]
+              envFrom:
+                - secretRef: {name: voc-ct-env}
+                - secretRef: {name: netra-jobs-env}
+              env:
+                - {name: NETRA_REPORTS_URL, value: https://voc.ops.example.org/netra/reports}
+              resources:
+                requests: {cpu: 100m, memory: 512Mi}
+                limits: {cpu: "1", memory: 1Gi}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: netra-report-monthly
+  namespace: ops
+  labels:
+    app: netra-report-monthly
+spec:
+  schedule: "15 0 1 * *"
+  timeZone: Asia/Kolkata
+  suspend: true
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 3600
+      template:
+        metadata:
+          labels:
+            app: netra-report-monthly
+        spec:
+          serviceAccountName: netra
+          restartPolicy: Never
+          tolerations:
+            - {key: ns, operator: Equal, value: ops, effect: NoSchedule}
+          containers:
+            - name: netra-report-monthly
+              image: 000000000000.dkr.ecr.ap-south-1.amazonaws.com/ops-registry/netra-app:latest
+              command: ["python", "-m", "netra.audit_notify", "--month", "previous", "--delivery", "link", "--send"]
+              envFrom:
+                - secretRef: {name: voc-ct-env}
+                - secretRef: {name: netra-jobs-env}
+              env:
+                - {name: NETRA_REPORTS_URL, value: https://voc.ops.example.org/netra/reports}
+              resources:
+                requests: {cpu: 100m, memory: 512Mi}
+                limits: {cpu: "1", memory: 1Gi}
+---
+# Scheduler-token harvest (port of netra-harvest.timer): signs in to Scheduler as netra.audit@ every six
+# hours and writes the token to S3, where review-v2 and the scorer read it. No more daily paste.
+# Ships ACTIVE (unlike the jobs above): it spends nothing and posts nothing. Before the first run:
+#   1. create secret netra-harvest-env with SCHEDULER_LOGIN_EMAIL, SCHEDULER_LOGIN_PASSWORD,
+#      SCHEDULER_LOGIN_TOTP_SECRET (Mohan holds them; never in this repo);
+#   2. build Dockerfile.harvest and set the image below;
+#   3. once a run succeeds, stop the VPS netra-harvest.timer (two sign-ins from two places invite
+#      Google's "unusual activity" check).
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: netra-scheduler-token
+  namespace: ops
+  labels:
+    app: netra-scheduler-token
+spec:
+  schedule: "0 3,9,15,21 * * *"
+  timeZone: Asia/Kolkata
+  suspend: false
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 900
+      template:
+        metadata:
+          labels:
+            app: netra-scheduler-token
+        spec:
+          serviceAccountName: netra
+          restartPolicy: Never
+          tolerations:
+            - {key: ns, operator: Equal, value: ops, effect: NoSchedule}
+          containers:
+            - name: netra-scheduler-token
+              image: 000000000000.dkr.ecr.ap-south-1.amazonaws.com/ops-registry/netra-harvest:set-by-deploy
+              command: ["python", "ops/harvest_job.py"]
+              envFrom:
+                - secretRef: {name: netra-harvest-env}
+              env:
+                - {name: SCHEDULER_TOKEN_PATH, value: s3://example-ops-bucket/netra/scheduler-token.json}
+                - {name: HARVEST_PROFILE_S3, value: s3://example-ops-bucket/netra/harvest-profile.tgz}
+                - {name: HARVEST_DEBUG_DIR, value: /tmp}
+              resources:
+                requests: {cpu: 250m, memory: 512Mi}
+                limits: {memory: 1Gi}
+              volumeMounts:
+                - {name: tmp, mountPath: /tmp}
+          volumes:
+            - {name: tmp, emptyDir: {}}

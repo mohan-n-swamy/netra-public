@@ -1,0 +1,85 @@
+{
+  "cells": {
+    "nail_trimmed": {
+      "label": "Nails short & clean",
+      "check": "Nails visible in close-up: short, no polish. Shadows under the free edge can look like dirt — if you can't tell, mark Cannot Assess."
+    },
+    "hair_groomed": {
+      "label": "Hair groomed per role",
+      "check": "Men: cut short, off collar. Women: tied back or bun. Unkempt or loose = fail."
+    },
+    "clean_shave": {
+      "label": "Face clean-shaven",
+      "check": "Cheeks & jaw: zero visible stubble. Moustache (if present) must not sit on the upper lip. Stubble ≤0.5mm passes. Faint stubble in dim light is genuinely ambiguous — mark Cannot Assess if unsure."
+    },
+    "neat_uf": {
+      "label": "Uniform neat & tidy",
+      "check": "NSO uniform: white/navy shirt + navy trousers, or black polo, or clinic purple. Clean, no stains or tears. ID badge visible."
+    },
+    "uf_ironed": {
+      "label": "Uniform not wrinkled",
+      "check": "Shirt & trousers: fabric lies smooth. No major creases or rumpled folds. (Torso-selfie wrinkles in shadows can be hard to judge — mark Cannot Assess if unclear.)"
+    },
+    "jewellery": {
+      "label": "Wrists bare below elbow",
+      "check": "No bracelets, bangles, or rings below the elbow. Only small studs and thin chains above elbow allowed."
+    },
+    "shoes_type": {
+      "label": "Black formal shoes",
+      "check": "Shoes visible: black formal style (leather, oxford/loafer). Not casual, sports, sandals, or slippers."
+    },
+    "shoe_polished": {
+      "label": "Shoes clean & polished",
+      "check": "Shoes: no heavy scuffs, dirt buildup, or dull finish. Normal wear OK."
+    }
+  },
+  "buckets": {
+    "sidelane_penalty": {
+      "label": "Penalty Review",
+      "why": "Netra flagged FAIL — verify before this costs the FieldSpecialist ₹500.",
+      "stakes": "High stakes. Confirm the violation is real."
+    },
+    "control_pass": {
+      "label": "Spot-Check (Random Pass)",
+      "why": "2% sample of Netra PASSes — catch false negatives Netra might have missed.",
+      "stakes": "Quality gate. Does Netra miss edge cases (faint stubble, light wrinkles)?"
+    },
+    "indeterminate": {
+      "label": "Unclear Photo",
+      "why": "Netra couldn't decide — your call breaks the tie or marks it unresolvable.",
+      "stakes": "The signal is ambiguous. Cannot Assess is an honest answer."
+    },
+    "historical_drift": {
+      "label": "Re-Audit Old Case",
+      "why": "Old human-audited submission — check if standards have drifted.",
+      "stakes": "Detects whether auditor bar or Netra behavior has shifted over time."
+    }
+  },
+  "micro": {
+    "agree_button": "Agree",
+    "agree_hint": "Netra's verdict is correct based on the photos.",
+    "override_button": "Override",
+    "override_hint": "Change one or more cell verdicts below, then save.",
+    "cannot_assess_option": "Cannot Assess",
+    "cannot_assess_hint": "Faint stubble, nail shadows, wrinkled fabric in dim light? Mark Cannot Assess. This is an honest audit, not a cop-out.",
+    "submit_button": "Submit & Next",
+    "next_button": "Next case",
+    "skip_button": "Skip this case",
+    "reason_field_label": "Why override? (required for any change)",
+    "reason_placeholder": "e.g., 'Stubble visible but <0.5mm' · 'Photo too blurry to see nail dirt' · 'Wrinkle is shadow, not crease'",
+    "keyboard_hint": "Enter: submit | Shift+Enter: skip | ? for help"
+  },
+  "coaching": "## CANNOT_ASSESS is an Honest Answer\n\n**The photos are arm's-length selfies at phone resolution.** Faint stubble, nail shadows, and light wrinkles are **genuinely ambiguous.**\n\n**When you cannot confidently call a cell, mark Cannot Assess.**\n\nThis means:\n- You looked at the photo carefully.\n- The signal is too faint or unclear to judge fairly.\n- Guessing is worse than saying \"I can't tell.\"\n\n**Examples of when to use it:**\n- Beard stubble at 1mm in dim light (is it 0.5mm or 1.5mm?)\n- Shadow under a fingernail (is it dirt or just a shadow?)\n- A wrinkle in the photo (is the fabric actually creased or is it the camera angle?)\n- Hair visible but angle is wrong (can't confirm if off-collar or not)\n- Shoes in frame but too distant to judge polish\n\n**Do NOT use Cannot Assess if:**\n- You can see the detail but don't like the verdict (then Override with evidence)\n- You're unsure what the rubric means (re-read the check; ask admin if unclear)\n- You want to skip the case (use Skip instead)\n\n**The point:** An ambiguous photo should produce an ambiguous verdict. Forcing PASS/FAIL on a marginal photo pollutes the data. Honesty compounds over time.",
+  "empty": {
+    "no_pending_title": "All caught up.",
+    "no_pending_body": "No cases pending. New submissions arrive throughout the day. Check back later or switch cities/dates.",
+    "photo_failed_title": "Photo link expired",
+    "photo_failed_body": "Signed URLs are valid ~24 hours. Click 'Re-download' if available, or skip this case. Admin will re-trigger if needed.",
+    "locked_title": "Already reviewed",
+    "locked_body": "This case was locked on [DATE] by [REVIEWER]. It's read-only now. View the verdict or return to queue.",
+    "submit_ok_title": "Review saved",
+    "submit_ok_body": "[specialist NAME] · [DATE] · [CITY] · [N] cells overridden.",
+    "submit_failed_title": "Save failed",
+    "submit_failed_body": "Network error or session expired. Refresh and retry. Your review is auto-saved — you won't lose it."
+  }
+}

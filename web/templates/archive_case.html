@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Reviewed case — {{ case.emp_id }}{% endblock %}
+{% block body %}
+<style>
+  .ac-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; gap:16px; flex-wrap:wrap; }
+  .ac-id{ font:700 22px var(--font); color:var(--ink); }
+  .ac-meta{ color:var(--muted); font-size:13px; }
+  .ac-meta .sep{ opacity:.4; margin:0 6px; }
+  .ac-back{ color:var(--muted); text-decoration:none; font-size:13px; }
+  .ac-back:hover{ color:var(--ink); }
+  .ac-settled{ font:700 10px var(--font); text-transform:uppercase; letter-spacing:.05em; padding:4px 10px; border-radius:999px; color:var(--green); background:rgba(23,165,120,.12); }
+  .ac-body{ display:grid; grid-template-columns: 1fr 1.15fr; gap:20px; align-items:start; }
+  @media (max-width:820px){ .ac-body{ grid-template-columns:1fr; } }
+  .ac-photos{ display:flex; flex-direction:column; gap:12px; }
+  .ac-frame{ border:1px solid var(--border); border-radius:12px; overflow:hidden; background:var(--card); cursor:zoom-in; position:relative; }
+  .ac-frame img{ width:100%; display:block; }
+  .ac-cap{ position:absolute; left:8px; bottom:8px; font:700 10px var(--font); letter-spacing:.04em; color:#fff; background:rgba(0,0,0,.55); padding:4px 8px; border-radius:6px; }
+  .ac-nophoto{ color:var(--muted); font-size:12.5px; padding:14px; border:1px dashed var(--border); border-radius:10px; }
+  table.ac-cells{ width:100%; border-collapse:collapse; font-size:13px; }
+  .ac-cells th{ text-align:left; color:var(--muted); font:600 11px var(--font); text-transform:uppercase; letter-spacing:.04em; padding:8px 10px; border-bottom:1px solid var(--border); }
+  .ac-cells td{ padding:10px; border-bottom:1px solid var(--border); }
+  .ac-cells tr:last-child td{ border-bottom:none; }
+  .v{ font:700 11px var(--font); padding:3px 9px; border-radius:999px; display:inline-block; min-width:56px; text-align:center; }
+  .v.PASS{ color:var(--green); background:rgba(23,165,120,.12); }
+  .v.FAIL{ color:var(--coral); background:rgba(255,90,70,.12); }
+  .v.CANNOT_ASSESS{ color:var(--amber); background:rgba(229,163,61,.12); }
+  .v.none{ color:var(--muted); background:rgba(154,160,167,.10); }
+  tr.disagree td{ background:rgba(229,163,61,.05); }
+  .flag{ color:var(--amber); font:700 10px var(--font); margin-left:6px; }
+</style>
+
+<div class="ac-head">
+  <div>
+    <span class="ac-id">{{ case.emp_id }}</span>
+    <span class="ac-meta"><span class="sep">·</span>{{ case.sub_date }}<span class="sep">·</span>{{ case.city }}<span class="sep">·</span>{{ case.bucket.replace('_',' ') }}</span>
+  </div>
+  <div>
+    <span class="ac-settled">Reviewed · read-only</span>
+    <a class="ac-back" href="{{ root }}/archive">← Archive</a>
+  </div>
+</div>
+<p class="ac-meta" style="margin:-6px 0 14px">Reviewed by <b>{{ case.reviewer }}</b> at {{ case.reviewed_at }}. {% if case.rubric_version %}Rubric {{ case.rubric_version }}. {% endif %}{% if can_view_audits %}{% if case.rubric_version %}Human verdict and both model answers for the same evidence.{% else %}Human verdict vs Netra's original, per cell.{% endif %}{% else %}Locked human verdicts for this evidence.{% endif %}</p>
+{% if case.review_mode == 'focused' %}<p class="ac-meta"><strong>Focused review · {{ case.cells|selectattr('human')|list|length }} checks answered.</strong> {{ case.omitted_cell_count }} other checks were not human-reviewed. These guided answers are separate from independent calibration results.</p>{% endif %}
+
+<div class="ac-body">
+  <div class="ac-photos">
+    {% for p in photos %}
+      <div class="ac-frame" onclick="lb('{{ p.url }}')">
+        <img src="{{ p.url }}" alt="{{ p.cap }}">
+        <span class="ac-cap">{{ p.cap }}</span>
+      </div>
+    {% else %}
+      <div class="ac-nophoto">No photos stored for this case.</div>
+    {% endfor %}
+    {% if photos and not can_review and not can_adjudicate %}
+      <div class="ac-nophoto">Photos are visible to reviewers only (FieldSpecialist selfies are PII).</div>
+    {% endif %}
+  </div>
+
+  <table class="ac-cells">
+    {% set labels=case.get('model_labels',{}) %}
+    <thead><tr><th>Attribute</th><th>Human</th>{% if can_view_audits %}{% if case.rubric_version %}<th>{{ labels.decisions }}</th><th>{{ labels.chat }}</th>{% else %}<th>Netra</th>{% endif %}{% endif %}</tr></thead>
+    <tbody>
+      {% for c in case.cells %}
+        <tr class="{{ 'disagree' if can_view_audits and c.human and c.netra and c.human != c.netra else '' }}">
+          <td>{{ c.label }}</td>
+          <td><span class="v {{ c.human or 'none' }}">{{ c.human or 'Not reviewed' }}</span>{% if c.reason %}<p class="ac-meta">{{ c.reason }}</p>{% endif %}{% if c.reason_text %}<p class="ac-meta">{{ c.reason_text }}</p>{% endif %}</td>
+          {% if can_view_audits %}{% if case.rubric_version %}
+          <td><span class="v {{ c.decisions or 'none' }}">{{ c.decisions or '—' }}</span></td>
+          <td><span class="v {{ c.chat or 'none' }}">{{ c.chat or '—' }}</span></td>
+          {% else %}
+          <td>
+            <span class="v {{ c.netra or 'none' }}">{{ c.netra or '—' }}</span>
+            {% if c.human and c.netra and c.human != c.netra %}<span class="flag">≠</span>{% endif %}
+          </td>
+          {% endif %}{% endif %}
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% with review_item_id=case.item_id %}{% include "_review_feedback.html" %}{% endwith %}
+<script src="{{ root }}/static/audit-design/feedback.js" defer></script>
+{% include "_lightbox.html" %}
+{% endblock %}

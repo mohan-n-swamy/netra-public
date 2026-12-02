@@ -1,0 +1,74 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scheduler Token · Netra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{ --canvas:#0B0D10; --panel:#14171C; --ink:#E8ECF1; --muted:#9AA0A7; --muted-2:#6B7178;
+         --border:#262C33; --orange:#F7941D; --green:#17A578; --coral:#FF5A46;
+         --font:'Montserrat',sans-serif; --mono:'JetBrains Mono',monospace; --font-mono:var(--mono); }
+  *{ box-sizing:border-box; margin:0; }
+  body{ font-family:var(--font); background:var(--canvas); color:var(--ink); -webkit-font-smoothing:antialiased; }
+  .page{ max-width:680px; margin:0 auto; padding:40px 24px; }
+  h1{ font-size:20px; font-weight:700; margin-bottom:6px; }
+  .sub{ color:var(--muted); font-size:13.5px; margin-bottom:24px; line-height:1.5; }
+  .card{ background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:22px; }
+  .status{ display:flex; align-items:center; gap:10px; font-size:13px; margin-bottom:18px; padding:10px 13px;
+           border-radius:9px; border:1px solid var(--border); }
+  .status.ok{ background:rgba(23,165,120,.08); border-color:rgba(23,165,120,.32); }
+  .status.stale{ background:rgba(255,90,70,.08); border-color:rgba(255,90,70,.32); }
+  .dot{ width:8px; height:8px; border-radius:50%; }
+  .dot.ok{ background:var(--green); } .dot.stale{ background:var(--coral); }
+  .mono{ font-family:var(--mono); color:var(--muted); }
+  label{ display:block; font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase;
+         color:var(--muted-2); margin-bottom:8px; }
+  textarea{ width:100%; min-height:120px; font-family:var(--mono); font-size:12px; color:var(--ink);
+            background:var(--canvas); border:1px solid var(--border); border-radius:10px; padding:12px;
+            resize:vertical; }
+  textarea:focus{ outline:none; border-color:#3A444E; }
+  .row{ display:flex; align-items:center; justify-content:space-between; margin-top:16px; }
+  .hint{ font-size:11.5px; color:var(--muted-2); max-width:62%; line-height:1.5; }
+  button{ font-family:inherit; font-size:13.5px; font-weight:700; color:#1A0E00; background:var(--orange);
+          border:none; border-radius:10px; padding:11px 20px; cursor:pointer; }
+  button:disabled{ background:var(--panel); color:var(--muted-2); border:1px solid var(--border); cursor:not-allowed; }
+  .msg{ margin-top:14px; font-size:13px; min-height:18px; }
+  .msg.err{ color:var(--coral); } .msg.ok{ color:var(--green); }
+</style></head><body>
+{% include "_nav.html" %}
+<div class="page">
+  <h1>Scheduler Token</h1>
+  <div class="sub">The scheduler API needs a fresh JWT (~24h life). Paste it here to keep the
+    twice-daily scorer running. Grab it from the scheduler web app → DevTools → any API request's
+    <span class="mono">Authorization: Bearer</span> header (the <span class="mono">eyJ…</span> part).</div>
+  <div class="card">
+    {% if st.present and not st.expired %}
+      <div class="status ok"><span class="dot ok"></span>Live · set {{ st.age_hours }}h ago by <span class="mono">{{ st.set_by }}</span> · <span class="mono">{{ st.preview }}</span></div>
+    {% else %}
+      <div class="status stale"><span class="dot stale"></span>{{ 'Expired' if st.present else 'Not set' }}{% if st.present %} · {{ st.age_hours }}h old{% endif %} — scorer cannot run until refreshed.</div>
+    {% endif %}
+    <label for="tok">Paste JWT</label>
+    <textarea id="tok" placeholder="eyJhbGciOi…"></textarea>
+    <div class="row">
+      <div class="hint">Stored 0600 on the server, owner-only. Never logged. Shared by all reviewers — one paste serves the whole team.</div>
+      <button id="save">Save token</button>
+    </div>
+    <div class="msg" id="msg"></div>
+  </div>
+</div>
+<script>
+  window.__root={{ (root or '')|tojson }};
+  var btn=document.getElementById('save'), ta=document.getElementById('tok'), msg=document.getElementById('msg');
+  btn.onclick=function(){
+    var t=ta.value.trim();
+    if(!t){ msg.textContent='Paste a token first.'; msg.className='msg err'; return; }
+    btn.disabled=true; msg.textContent='Saving…'; msg.className='msg';
+    fetch((window.__root||'')+'/api/scheduler-token',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({token:t})})
+    .then(r=>r.json().then(j=>({s:r.status,j:j})))
+    .then(o=>{ btn.disabled=false;
+      if(o.s===200&&o.j.ok){ msg.textContent='Saved — scorer will use it on the next run.'; msg.className='msg ok'; ta.value=''; setTimeout(()=>location.reload(),1200); }
+      else { msg.textContent=o.j.error||'Save failed'; msg.className='msg err'; } })
+    .catch(e=>{ btn.disabled=false; msg.textContent='Network error'; msg.className='msg err'; });
+  };
+</script>
+</body></html>

@@ -1,0 +1,58 @@
+# Netra SCORER batch service — ADD to the voc-control-tower stack alongside
+# voc-ct-netra.compose.yml (netra-db + netra-app). This service is a ONE-SHOT job
+# (run with `docker compose run --rm netra-scorer`), driven by a systemd timer.
+#
+# Why a separate image from netra-app: the webapp image only carries web/ + its slim
+# deps; the scorer needs the full netra/ pipeline (openai, Pillow, ImageHash) + the
+# scheduler token. It joins voc-ct_voc-ct-net so dual-write reaches netra-db by hostname.
+#
+# Secrets (add to /opt/voc-control-tower/.env):
+#   OPENAI_API_KEY=sk-...
+#   NETRA_PG_PASSWORD=...          (already present — shared with netra-db)
+# Scheduler JWT lives at /opt/netra/data/scheduler-token.json (0600), mounted in.
+services:
+  netra-scorer:
+    build:
+      context: ../netra            # path to the netra repo from voc-control-tower/
+      dockerfile: Dockerfile.scorer
+    image: netra-scorer:latest
+    container_name: netra-scorer
+    # one-shot batch — never auto-restart; the timer re-invokes it.
+    restart: "no"
+    environment:
+      # dual-write target — same internal DB the webapp reads.
+      NETRA_DUAL_WRITE: "1"
+      NETRA_DATABASE_URL: postgresql://netra_app:${NETRA_PG_PASSWORD}@netra-db:5432/netra
+      NETRA_RBAC_DATABASE_URL: postgresql://netra_rbac_ro:${NETRA_RBAC_PASSWORD}@voc-ct-db:5432/voc_control_tower
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o}
+      MAX_CONCURRENT_API_CALLS: ${NETRA_MAX_CONCURRENT:-6}
+      # Blur gate calibrated to the API-source image population (1080px+ selfies with
+      # large smooth backgrounds → low global Laplacian variance even when sharp).
+      # Empirically: usable photos score 16–187, median ~26; 80 false-rejected most.
+      # 10 passes real photos, still catches near-zero-variance degenerate images.
+      BLUR_LAPLACIAN_MIN: ${NETRA_BLUR_MIN:-10.0}
+      # scorer's own SQLite system-of-record lives on the mounted data volume.
+      DATABASE_PATH: /app/data/netra.db
+      # scheduler JWT path (mounted from host).
+      SCHEDULER_TOKEN_PATH: /app/data/scheduler-token.json
+      # Shared daily quota: default $5; explicit 0 disables the configured limit.
+      DAILY_VISION_CALL_CAP: ${NETRA_DAILY_VISION_CALL_CAP:-}
+      DAILY_VISION_SPEND_CAP_USD: ${NETRA_DAILY_VISION_SPEND_CAP_USD:-5}
+    volumes:
+      # Bind-mount the host data dir: holds the scheduler JWT (0600, refreshed by a
+      # human / future service token) AND the SQLite idempotency ledger. One host dir
+      # = one source of truth, survives image rebuilds + volume prunes.
+      - /opt/netra/data:/app/data
+    networks: [voc-ct_voc-ct-net]
+    depends_on:
+      netra-db:
+        condition: service_healthy
+    # Today's attendance and paired new-rubric audits across all configured cities.
+    # The runner itself queues every failure/uncertainty and sampled PASS controls.
+    # Backfill: override with python -m netra.audit_run --date YYYY-MM-DD --models both.
+    command: ["python", "-m", "netra.audit_run", "--models", "both"]
+
+networks:
+  voc-ct_voc-ct-net:
+    external: true

@@ -1,0 +1,21 @@
+[Unit]
+Description=Netra automatic cached backfill and daily Slack quota reminder
+After=docker.service network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/voc-control-tower
+EnvironmentFile=/opt/netra/report-slack.env
+ExecStart=/usr/bin/docker compose \
+  -f docker-compose.yml \
+  -f /opt/netra/web/deploy/voc-ct-netra.compose.yml \
+  -f /opt/netra/web/deploy/voc-ct-netra-scorer.compose.yml \
+  run --rm --name netra-quota-recovery -e SLACK_BOT_TOKEN netra-scorer python -m netra.quota_recovery
+# Stop the named container too: killing only the Compose client can orphan paid work.
+ExecStopPost=-/usr/bin/docker stop --time 180 netra-quota-recovery
+TimeoutStartSec=14400
+TimeoutStopSec=210
+
+[Install]
+WantedBy=multi-user.target

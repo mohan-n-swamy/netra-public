@@ -1,0 +1,9 @@
+[Unit]
+Description=Netra scheduler-token harvest (Google login -> 24h scheduler JWT)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/netra/ops/harvest-daily.sh
+TimeoutStartSec=600

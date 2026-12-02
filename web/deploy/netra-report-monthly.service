@@ -1,0 +1,13 @@
+[Unit]
+Description=Netra previous-month audit report and authenticated FieldSpecialist CSV link to Slack
+After=docker.service network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/opt/netra/report-slack.env
+ExecStart=/usr/bin/docker exec -e SLACK_BOT_TOKEN netra-app python -m netra.audit_notify --month previous --delivery link --send
+TimeoutStartSec=300
+
+[Install]
+WantedBy=multi-user.target

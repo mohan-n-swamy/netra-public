@@ -1,0 +1,65 @@
+/* Golden rules ladder and ink system. Source of truth for every size.
+   Rule 8: every size is 16px x phi^(n/2). Off-ladder values are bugs.
+   Nothing should hardcode a value a var(--...) already names. */
+:root{
+/* type ladder */
+--ft-1:7.7px;/* @kind other */
+--ft-2:9.9px;/* @kind other */
+--ft-3:12.6px;/* @kind other */
+--ft-4:16px;/* @kind other */
+--ft-5:20.4px;/* @kind other */
+--ft-6:25.9px;/* @kind other */
+--ft-7:33px;/* @kind other */
+--ft-8:41.9px;/* @kind other */
+/* space ladder */
+--sp-1:2.4px;--sp-2:3.8px;--sp-3:6.1px;--sp-4:9.9px;--sp-5:16px;
+--sp-6:25.9px;--sp-7:41.9px;--sp-8:67.8px;--sp-9:109.7px;--sp-10:177.5px;
+/* line ladder */
+--lh-tight:1;/* @kind other */
+--lh-body:1.272;/* @kind other */
+--lh-loose:1.618;/* @kind other */
+/* layout ladder */
+--measure:746px;
+--label-gutter:109.7px;
+--metadata-col:177.5px;
+/* rules */
+--radius-0:0;--radius-1:2.4px;--radius-2:3.8px;
+--hairline:1px;
+--ink-tick:1.5px;
+/* trend ink. Rule 6: resolve direction per metric before picking one. */
+--trend-good:#17A578;
+--trend-warn:#F7941D;
+--trend-bad:#D32F2F;
+--trend-na:#7E7A70;
+/* page type inks, rule 5. Bound by data-type, read as --type-ink. */
+--ink-daily:#F7941D;
+--ink-weekly:#17A578;
+--ink-person:#2D7DD2;
+--ink-meeting:#C0549F;
+--ink-tracker:#01B37A;
+--ink-wiki:#616262;
+--ink-book:#C9720B;
+--ink-capture:#98A0A6;
+--type-ink:var(--ink-wiki);
+}
+[data-type="daily"]{--type-ink:var(--ink-daily)}
+[data-type="weekly"]{--type-ink:var(--ink-weekly)}
+[data-type="person"]{--type-ink:var(--ink-person)}
+[data-type="meeting"]{--type-ink:var(--ink-meeting)}
+[data-type="tracker"]{--type-ink:var(--ink-tracker)}
+[data-type="wiki"]{--type-ink:var(--ink-wiki)}
+[data-type="book"]{--type-ink:var(--ink-book)}
+[data-type="capture"]{--type-ink:var(--ink-capture)}
+
+/* Named structural roles, rules 3, 7, 14, 17. */
+:root{
+--type-answer:var(--font-weight-regular) var(--ft-5)/var(--lh-body) var(--font-brand);
+--type-banner:var(--font-weight-bold) var(--ft-8)/var(--lh-tight) var(--font-brand);
+--type-section-label:var(--font-weight-semibold) var(--ft-2)/var(--lh-body) var(--font-brand);
+--type-runin:var(--font-weight-semibold) var(--ft-4)/var(--lh-body) var(--font-brand);
+--type-table:var(--font-weight-regular) var(--ft-3)/var(--lh-body) var(--font-brand);
+--type-prose:var(--font-weight-regular) var(--ft-4)/var(--lh-loose) var(--font-brand);
+--type-machine:var(--font-weight-regular) var(--ft-1)/var(--lh-body) var(--font-mono);
+--tracking-section:0.14em;
+--row-rhythm:var(--sp-3);
+}

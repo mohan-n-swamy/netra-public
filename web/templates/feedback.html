@@ -1,0 +1,28 @@
+{% extends "audit_base.html" %}
+{% block title %}Reviewer feedback · Netra{% endblock %}
+{% block content %}
+<div class="head"><div><p class="gr-section-label">Reviewer feedback</p><h1>Comments and grooming observations</h1></div></div>
+<p class="gr-answer answer">{% if all_feedback %}Review comments and issue observations across the team.{% else %}Your saved comments and grooming observations.{% endif %} These do not change audit scores or penalties.</p>
+<section class="sec"><div class="body">
+<form method="get" class="filters">
+<label>From <input class="ui-input" type="date" name="start" value="{{ filters.start }}"></label>
+<label>To <input class="ui-input" type="date" name="end" value="{{ filters.end }}"></label>
+<label>City <select class="ui-input" name="city"><option value="">All cities</option>{% for city in cities %}<option {% if filters.city == city %}selected{% endif %}>{{ city }}</option>{% endfor %}</select></label>
+<label>Category <select class="ui-input" name="cohort"><option value="">All categories</option>{% for value in ['At Home','ServiceHub','Other','Unknown'] %}<option {% if filters.cohort == value %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></label>
+{% include '_shift_filters.html' %}
+<button class="ui-btn ui-btn--primary">Apply filters</button>
+<a class="ui-btn ui-btn--secondary" href="{{ root }}/feedback.csv?{{ csv_query }}">Export all matching entries</a>
+</form></div></section>
+<section class="sec"><div class="lab"><span class="gr-section-label">Issues by category</span></div><div class="body">
+{% for issue in issue_counts %}<p>{{ issue.label }} · {{ issue.cohort }} · {{ issue.count }} review cases</p>{% else %}<p class="note">No issue observations in this selection.</p>{% endfor %}
+</div></section>
+<section class="sec"><div class="lab"><span class="gr-section-label">Entries</span><span class="note">{{ total }} matching entries · displaying up to 500</span></div><div class="body">
+{% for row in rows %}<article><p>{% if row.status == 'reviewed' or can_review %}<a href="{{ root }}/{{ 'archive' if row.status == 'reviewed' else 'review' }}/case/{{ row.review_item_id }}">Review {{ row.review_item_id }}</a>{% else %}Review {{ row.review_item_id }} · pending{% endif %} · FieldSpecialist {{ row.emp_id }} · {{ row.date }} · {{ row.city }} · {{ row.cohort }}</p><p>{{ row.text }}</p><p class="note">{{ row.kind }} · {{ row.author }} · {{ row.created_at }}</p></article>{% else %}<p class="note">No entries match these filters.</p>{% endfor %}
+</div></section>
+{% if can_manage_issues %}<section class="sec" id="issueAdmin" data-root="{{ root }}"><div class="lab"><span class="gr-section-label">Manage grooming issues</span></div><div class="body">
+<p class="note">Add or retire observation labels here. Existing observations retain their saved label. Formal audit rules remain in the approved rubric.</p>
+<form id="addIssue"><label>Code <input class="ui-input" name="code" required pattern="[a-z][a-z0-9_]{1,63}" maxlength="64" placeholder="socks_damaged"></label><label>Label <input class="ui-input" name="label" required maxlength="160" placeholder="Socks visibly damaged"></label><button class="ui-btn ui-btn--primary">Add issue</button></form>
+{% for issue in issues %}<p>{{ issue.label }} <button class="ui-btn ui-btn--ghost issue-state" data-code="{{ issue.code }}" data-active="{{ 'false' if issue.active else 'true' }}" type="button">{{ 'Retire' if issue.active else 'Reactivate' }}</button></p>{% endfor %}
+<p id="issueAdminStatus" role="status" aria-live="polite"></p></div></section>{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{{ root }}/static/audit-design/feedback.js" defer></script>{% endblock %}

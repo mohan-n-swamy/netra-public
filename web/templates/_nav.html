@@ -1,0 +1,41 @@
+{# Single source of truth for the Netra top nav. Include on EVERY page:
+   {% include "_nav.html" %}
+   Role-gated tabs (can_review / can_adjudicate) + active highlight via `active`.
+   Self-contained CSS (scoped under .netra-topnav) so it renders on any page
+   regardless of that page's own stylesheet — including case.html.
+   Defensive: missing context vars (email/can_*/root/active) are Jinja-falsy =
+   no crash, write tabs simply hidden. #}
+<style>
+  .netra-topnav{ height:56px; border-bottom:1px solid var(--border,#262C33); display:flex; align-items:center; gap:24px; padding:0 24px; position:sticky; top:0; background:rgba(11,13,16,.82); backdrop-filter:blur(12px); z-index:50; flex-shrink:0; }
+  .netra-topnav .nt-back{ font:600 12px var(--font-mono,'JetBrains Mono',monospace); color:var(--muted,#9AA0A7); text-decoration:none; padding:5px 10px; border:1px solid var(--border,#262C33); border-radius:7px; }
+  .netra-topnav .nt-back:hover{ color:var(--ink,#E8ECF1); border-color:var(--muted-2,#6B7178); text-decoration:none; }
+  .netra-topnav .nt-brand{ display:flex; align-items:center; gap:9px; }
+  .netra-topnav .nt-dot{ width:8px; height:8px; border-radius:50%; background:var(--orange,#F7941D); box-shadow:0 0 10px rgba(247,148,29,.55); }
+  .netra-topnav .nt-wm{ font-weight:700; font-size:14px; letter-spacing:.18em; color:var(--ink,#E8ECF1); }
+  .netra-topnav .nt-tabs{ display:flex; gap:4px; }
+  .netra-topnav .nt-tabs a{ font:500 13px var(--font,'Montserrat',sans-serif); color:var(--muted,#9AA0A7); text-decoration:none; padding:7px 13px; border-radius:7px; transition:color .15s,background .15s; }
+  .netra-topnav .nt-tabs a:hover{ color:var(--ink,#E8ECF1); background:rgba(255,255,255,.03); text-decoration:none; }
+  .netra-topnav .nt-tabs a.active{ color:var(--ink,#E8ECF1); background:rgba(255,255,255,.05); }
+  .netra-topnav .nt-right{ margin-left:auto; display:flex; align-items:center; gap:12px; }
+  .netra-topnav .nt-email{ font-size:12.5px; color:var(--muted,#9AA0A7); }
+  .netra-topnav .nt-avatar{ width:28px; height:28px; border-radius:50%; background:linear-gradient(145deg,#2a3038,#1a1e23); border:1px solid var(--border,#262C33); display:grid; place-items:center; font:600 11px var(--font,'Montserrat',sans-serif); color:var(--muted,#9AA0A7); }
+  @media(max-width:900px){ .netra-topnav{gap:12px;padding:0 14px}.netra-topnav .nt-tabs a{padding-left:9px;padding-right:9px}.netra-topnav .nt-email{display:none} }
+  @media(max-width:560px){ .netra-topnav{height:auto;min-height:56px;flex-wrap:wrap;padding-top:10px;padding-bottom:8px}.netra-topnav .nt-back,.netra-topnav .nt-email,.netra-topnav .nt-avatar{display:none}.netra-topnav .nt-tabs{order:3;width:100%;overflow-x:auto;padding-bottom:2px}.netra-topnav .nt-tabs a{white-space:nowrap}.netra-topnav .nt-right{display:flex;margin-left:auto} }
+</style>
+<nav class="netra-topnav">
+  <a href="/dashboard/" class="nt-back" title="Back to VoC Control Tower">‹ VoC</a>
+  <div class="nt-brand"><span class="nt-dot"></span><span class="nt-wm">NETRA</span></div>
+  <div class="nt-tabs">
+    <a href="{{ root }}/" class="{{ 'active' if active=='dash' }}">Dashboard</a>
+    {% if can_review %}<a href="{{ root }}/review" class="{{ 'active' if active=='review' }}">Review</a>{% endif %}
+    <a href="{{ root }}/archive" class="{{ 'active' if active=='archive' }}">Archive</a>
+    {% if can_adjudicate %}<a href="{{ root }}/adjudicate" class="{{ 'active' if active=='adjudicate' }}">Adjudicate</a>{% endif %}
+    {% if can_view_audits %}<a href="{{ root }}/reports" class="{{ 'active' if active=='reports' }}">Reports</a>
+    <a href="{{ root }}/intelligence" class="{{ 'active' if active=='intelligence' }}">Intelligence</a>{% endif %}
+  </div>
+  <div class="nt-right">
+    {% if can_review or can_adjudicate %}<a href="{{ root }}/scheduler-token" class="{{ 'active' if active=='token' }}" title="Refresh the scheduler token (the scorer needs it)" style="font:500 12px var(--font,'Montserrat',sans-serif);color:var(--muted,#9AA0A7);text-decoration:none;padding:5px 9px;border:1px solid var(--border,#262C33);border-radius:7px;">🔑 Token</a>{% endif %}
+    <span class="nt-email">{{ email or 'preview' }}</span>
+    <span class="nt-avatar">{{ (email[:2])|upper if email else '··' }}</span>
+  </div>
+</nav>

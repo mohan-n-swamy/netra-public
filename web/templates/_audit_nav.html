@@ -1,0 +1,18 @@
+<aside class="rail" aria-label="Primary">
+<div class="brand">
+<img id="logo" src="{{ root }}/static/audit-design/_ds/assets/logo-horizontal-white.png" data-dark="{{ root }}/static/audit-design/_ds/assets/logo-horizontal-white.png" data-light="{{ root }}/static/audit-design/_ds/assets/logo-horizontal-colour.png" alt="Northstar Operations">
+<span>Netra · Audit operations</span>
+</div>
+<nav aria-label="Netra">
+{% set links = [('reports','Reports','/reports','M3 3v18h18 M18 17V9 M13 17V5 M8 17v-3'),('review','Review','/review','M9 12l2 2 4-4 M9 3H6v18h12V3h-3 M9 2h6v4H9z'),('dash','FieldSpecialist','/','M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M22 21v-2a4 4 0 0 0-3-3.87'),('intelligence','Manager intelligence','/intelligence','M3 3v18h18 M19 9l-5 5-4-4-3 3'),('archive','Archive','/archive','M2 3h20v5H2z M4 8v13h16V8 M10 12h4'),('adjudicate','Adjudicate','/adjudicate','M12 3v18 M5 21h14 M3 7h18 M5 7l-3 6h6z M19 7l-3 6h6z'),('token','Scheduler access','/scheduler-token','M15 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M11 11v10 M11 17h4')] %}
+{% for key, label, href, path in links %}
+{% if (key not in ['review','reports','intelligence','adjudicate','token']) or (key == 'review' and can_review) or (key == 'adjudicate' and can_adjudicate) or (key in ['reports','intelligence'] and can_view_audits) or (key == 'token' and (can_review or can_adjudicate)) %}
+<a class="ui-rail__item" href="{{ root }}{{ href }}" {% if active == key %}aria-current="page"{% endif %} style="border:0"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ path }}"/></svg>{{ label }}</a>
+{% endif %}{% endfor %}
+</nav>
+{% if can_review or can_adjudicate %}<a class="ui-rail__item" href="{{ root }}/feedback" {% if active == 'feedback' %}aria-current="page"{% endif %}>Reviewer feedback</a>{% endif %}
+<div class="grow"></div>
+<p class="note rail-email">{{ email or 'Preview' }}</p>
+<a class="ui-rail__item" href="/dashboard/">VoC Control Tower</a>
+<button class="ui-btn ui-btn--ghost" id="themeBtn" type="button" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><span>Light theme</span></button>
+</aside>

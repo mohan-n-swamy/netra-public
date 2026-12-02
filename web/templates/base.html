@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Netra — {% block title %}{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+{% block head %}{% endblock %}
+<style>
+  /* Self-contained tokens (matches dashboard/case design; no external stylesheet to 503). */
+  :root{ --canvas:#0B0D10; --card:#14181D; --panel:#14181D; --panel-2:#171C22; --border:#262C33; --line:#262C33;
+    --ink:#E8ECF1; --muted:#9AA0A7; --muted-2:#6B7178; --ink-soft:#9AA0A7; --ink-faint:#6E7682;
+    --orange:#F7941D; --brand-orange:#F7941D; --green:#17A578; --brand-green:#17A578; --coral:#FF5A46; --amber:#E5A33D; --grey:#6B727A;
+    --pass:#17A578; --fail:#FF5A46; --ca:#E5A33D; --pass-bg:rgba(23,165,120,.14); --fail-bg:rgba(255,90,70,.13); --ca-bg:rgba(229,163,61,.14);
+    --b-penalty:#FF5A46; --b-control:#17A578; --b-indet:#E5A33D; --b-hist:#6E7682;
+    --font:'Montserrat',system-ui,sans-serif; --font-mono:'JetBrains Mono',ui-monospace,monospace; --radius:12px; }
+  *,*::before,*::after{ box-sizing:border-box; } body{ margin:0; background:var(--canvas); color:var(--ink); font-family:var(--font); font-size:14px; line-height:1.5; -webkit-font-smoothing:antialiased; }
+  h1{ font:600 26px var(--font); letter-spacing:-0.01em; margin:0 0 4px; } h2{ font:600 22px var(--font); margin:0 0 4px; } h3{ font:600 14.5px var(--font); margin:0 0 4px; }
+  .small{ font-size:12.5px; color:var(--muted); } .meta{ font:500 12px var(--font-mono); color:var(--muted-2); }
+  a{ color:var(--green); text-decoration:none; } a:hover{ text-decoration:underline; }
+  .chip{ display:inline-flex; align-items:center; gap:6px; padding:3px 10px; border-radius:999px; font:700 11px var(--font); letter-spacing:.04em; text-transform:uppercase; }
+  .chip.pass{ color:var(--pass); background:var(--pass-bg); } .chip.fail{ color:var(--fail); background:var(--fail-bg); } .chip.ca{ color:var(--ca); background:var(--ca-bg); }
+  .btn{ font:700 13px var(--font); border-radius:10px; padding:11px 18px; border:1px solid var(--border); background:var(--panel-2); color:var(--ink); cursor:pointer; }
+  .btn.primary{ background:var(--orange); color:#1a1206; border-color:var(--orange); box-shadow:0 4px 16px rgba(247,148,29,.18); }
+  .btn.primary:hover{ filter:brightness(1.06); }
+  /* premium nav (matches dashboard) */
+  nav.topnav{ height:56px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:24px; padding:0 24px; position:sticky; top:0; background:rgba(11,13,16,.82); backdrop-filter:blur(12px); z-index:10; }
+  .backlink{ font:600 12px var(--font-mono); color:var(--muted); text-decoration:none; padding:5px 10px; border:1px solid var(--border); border-radius:7px; transition:color .15s,border-color .15s; }
+  .backlink:hover{ color:var(--ink); border-color:var(--muted-2); text-decoration:none; }
+  .brand{ display:flex; align-items:center; gap:9px; } .brand .dot{ width:8px; height:8px; border-radius:50%; background:var(--orange); box-shadow:0 0 10px rgba(247,148,29,.55); } .brand .wm{ font-weight:700; font-size:14px; letter-spacing:.18em; }
+  .tabs{ display:flex; gap:4px; } .tabs a{ font-size:13px; font-weight:500; color:var(--muted); text-decoration:none; padding:7px 13px; border-radius:7px; transition:color .15s,background .15s; }
+  .tabs a:hover{ color:var(--ink); background:rgba(255,255,255,.03); text-decoration:none; } .tabs a.active{ color:var(--ink); background:rgba(255,255,255,.05); }
+  .nav-right{ margin-left:auto; display:flex; align-items:center; gap:12px; } .nav-email{ font-size:12.5px; color:var(--muted); }
+  .avatar{ width:28px; height:28px; border-radius:50%; background:linear-gradient(145deg,#2a3038,#1a1e23); border:1px solid var(--border); display:grid; place-items:center; font-size:11px; font-weight:600; color:var(--muted); }
+  .page{ max-width:1240px; margin:0 auto; padding:40px 32px 72px; }
+</style>
+</head><body>
+{% include "_nav.html" %}
+<div class="page">{% block body %}{% endblock %}</div>
+</body></html>

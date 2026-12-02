@@ -1,0 +1,25 @@
+# floor: openai — rung 1-3 fail (no stdlib GPT-4o vision client); core audit engine.
+# >=1.55: 1.51 passed proxies= to httpx, removed in httpx 0.28 -> TypeError on client init.
+openai>=1.55.0,<2
+# floor: google-* — rung 1-3 fail (no stdlib Sheets/Drive API); same SA as voc-dashboard.
+google-api-python-client==2.147.0
+google-auth==2.35.0
+google-auth-httplib2==0.2.0
+# floor: Pillow+ImageHash — rung 2 fail (stdlib has no image decode/pHash/EXIF); needed for self-audit (locked).
+Pillow==10.4.0
+ImageHash==4.3.1
+# floor: Flask — rung 2/3 fail (hand-rolling routing+templating+auth-escaping in http.server = more code, injection risk); locked in plan.
+Flask==3.0.3
+# floor: dotenv — avoids hand-parsing .env; rung 2 borderline, kept.
+python-dotenv==1.0.1
+PyYAML>=6.0.1
+openpyxl>=3.1.2
+# floor: boto3 — rung 2 fail (stdlib has no SigV4/IRSA web-identity auth); ops EKS has no
+# persistent disk, so the scheduler token + scorer SQLite live in s3://example-ops-bucket/netra/.
+boto3>=1.35.20,<2
+# NOTE: APScheduler dropped — scheduling via launchd (rung 3, OS-native; rig already runs 55 launchd jobs). app.py exposes manual --run trigger only.
+
+# dev / test
+pytest==8.3.3
+mypy==1.11.2
+ruff==0.6.9

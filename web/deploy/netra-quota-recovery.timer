@@ -1,0 +1,10 @@
+[Unit]
+Description=Check Netra recovery hourly and resume automatically when credits return
+
+[Timer]
+OnCalendar=*-*-* *:08:00 Asia/Kolkata
+Persistent=true
+Unit=netra-quota-recovery.service
+
+[Install]
+WantedBy=timers.target

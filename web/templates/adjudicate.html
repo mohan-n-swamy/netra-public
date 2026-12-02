@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Netra — Adjudicate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* Design from Claude Design (designs/adjudicate/Adjudicate.html), implemented verbatim. */
+  :root{ --canvas:#0B0D10; --card:#14181D; --border:#262C33; --orange:#F7941D; --green:#17A578; --coral:#FF5A46; --amber:#E5A33D; --ink:#E8ECF1; --muted:#9AA0A7; --mono:'JetBrains Mono',ui-monospace,monospace; --sans:'Montserrat',system-ui,sans-serif; }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html,body{ background:var(--canvas); color:var(--ink); font-family:var(--sans); -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; }
+  body{ min-height:100vh; display:flex; flex-direction:column; }
+  .nav{ height:56px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:40px; padding:0 28px; background:var(--canvas); position:sticky; top:0; z-index:10; }
+  .brand{ display:flex; align-items:center; gap:10px; font-weight:700; font-size:14px; letter-spacing:.14em; }
+  .brand .dot{ width:9px; height:9px; border-radius:50%; background:var(--orange); box-shadow:0 0 10px rgba(247,148,29,.6); }
+  .tabs{ display:flex; align-items:center; gap:4px; flex:1; }
+  .tab{ font-size:13px; font-weight:500; color:var(--muted); padding:8px 14px; border-radius:7px; text-decoration:none; transition:color .15s,background .15s; }
+  .tab:hover{ color:var(--ink); background:rgba(255,255,255,.03); }
+  .tab.active{ color:var(--ink); background:rgba(247,148,29,.10); box-shadow:inset 0 0 0 1px rgba(247,148,29,.28); }
+  .nav .email{ font-family:var(--mono); font-size:12px; color:var(--muted); letter-spacing:.01em; }
+  .backlink{ font:600 12px var(--mono); color:var(--muted); text-decoration:none; padding:5px 10px; border:1px solid var(--border); border-radius:7px; transition:color .15s,border-color .15s; }
+  .backlink:hover{ color:var(--ink); border-color:#3a444e; }
+  .page{ flex:1; width:100%; max-width:1240px; margin:0 auto; padding:40px 28px 0; }
+  .head h1{ font-size:30px; font-weight:700; letter-spacing:-0.01em; }
+  .head .subtitle{ margin-top:8px; font-size:14px; color:var(--muted); font-weight:400; }
+  .controls{ margin-top:28px; display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+  .num-input{ width:92px; height:42px; background:var(--card); border:1px solid var(--border); border-radius:9px; color:var(--ink); font-family:var(--mono); font-size:15px; font-weight:500; text-align:center; outline:none; transition:border-color .15s; }
+  .num-input:focus{ border-color:var(--orange); }
+  .btn-pull{ height:42px; padding:0 22px; background:var(--orange); color:#1A1206; border:none; border-radius:9px; font-family:var(--sans); font-size:13.5px; font-weight:600; letter-spacing:.01em; cursor:pointer; transition:filter .15s,transform .05s; }
+  .btn-pull:hover{ filter:brightness(1.07); } .btn-pull:active{ transform:translateY(1px); }
+  .helper{ font-size:12.5px; color:var(--muted); }
+  .note{ margin-top:18px; display:inline-flex; align-items:center; gap:10px; padding:10px 14px; border-radius:9px; background:rgba(229,163,61,.08); border:1px solid rgba(229,163,61,.28); color:var(--amber); font-size:12.5px; font-weight:500; }
+  .note .ndot{ width:6px; height:6px; border-radius:50%; background:var(--amber); flex:none; }
+  .table-wrap{ margin-top:22px; background:var(--card); border:1px solid var(--border); border-radius:14px; overflow:hidden; }
+  table{ width:100%; border-collapse:collapse; }
+  thead th{ text-align:left; font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); padding:15px 18px; border-bottom:1px solid var(--border); white-space:nowrap; }
+  tbody td{ padding:16px 18px; border-bottom:1px solid var(--border); font-size:13.5px; vertical-align:middle; }
+  tbody tr:last-child td{ border-bottom:none; } tbody tr{ transition:background .12s; } tbody tr:hover{ background:rgba(255,255,255,.018); }
+  .id-cell{ font-family:var(--mono); font-size:13px; font-weight:500; color:var(--ink); white-space:nowrap; }
+  .date-cell,.cell-cell{ font-family:var(--mono); font-size:12.5px; color:var(--muted); white-space:nowrap; }
+  .chip{ display:inline-flex; align-items:center; gap:7px; padding:5px 11px; border-radius:999px; font-size:11.5px; font-weight:600; letter-spacing:.04em; white-space:nowrap; }
+  .chip::before{ content:""; width:6px; height:6px; border-radius:50%; background:currentColor; }
+  .chip.pass{ color:var(--green); background:rgba(23,165,120,.12); } .chip.fail{ color:var(--coral); background:rgba(255,90,70,.12); } .chip.cant{ color:var(--amber); background:rgba(229,163,61,.12); }
+  .segmented{ display:inline-flex; border:1px solid var(--border); border-radius:9px; overflow:hidden; background:var(--canvas); }
+  .seg-btn{ appearance:none; border:none; background:transparent; color:var(--muted); font-family:var(--sans); font-size:11px; font-weight:600; letter-spacing:.05em; padding:8px 13px; cursor:pointer; border-right:1px solid var(--border); transition:color .12s,background .12s; white-space:nowrap; }
+  .seg-btn:last-child{ border-right:none; } .seg-btn:hover{ color:var(--ink); background:rgba(255,255,255,.03); }
+  .seg-btn.active-pass{ color:#06150F; background:var(--green); } .seg-btn.active-fail{ color:#1A0805; background:var(--coral); } .seg-btn.active-cant{ color:#1A1206; background:var(--amber); }
+  .photos-link{ font-family:var(--mono); font-size:12px; color:var(--orange); text-decoration:none; border-bottom:1px solid rgba(247,148,29,.35); padding-bottom:1px; transition:border-color .15s; }
+  .photos-link:hover{ border-color:var(--orange); }
+  .thumbs{ display:flex; gap:8px; }
+  .thumb{ position:relative; width:54px; height:54px; border-radius:8px; overflow:hidden; border:1px solid var(--border); cursor:zoom-in; background:var(--canvas); transition:border-color .15s; flex:none; }
+  .thumb:hover{ border-color:var(--orange); }
+  .thumb img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .thumb .tag{ position:absolute; left:0; bottom:0; right:0; font:600 8.5px var(--mono); letter-spacing:.04em; text-transform:uppercase; text-align:center; color:var(--muted); background:rgba(11,13,16,.72); padding:1px 0; }
+  .footer{ width:100%; max-width:1240px; margin:0 auto; padding:22px 28px 44px; display:flex; align-items:center; justify-content:space-between; }
+  .footer .count{ font-size:13px; color:var(--muted); } .footer .count b{ color:var(--ink); font-family:var(--mono); font-weight:600; }
+  .btn-save{ height:42px; padding:0 26px; background:var(--orange); color:#1A1206; border:none; border-radius:9px; font-size:13.5px; font-weight:600; letter-spacing:.01em; cursor:pointer; transition:filter .15s,transform .05s; }
+  .btn-save:hover{ filter:brightness(1.07); } .btn-save:active{ transform:translateY(1px); }
+  .empty-tbl{ text-align:center; color:var(--muted); padding:40px 0; font-size:13.5px; }
+</style>
+</head><body>
+{% set vclass = {'PASS':'pass','FAIL':'fail','CANNOT_ASSESS':'cant'} %}
+{% set vlabel = {'PASS':'PASS','FAIL':'FAIL','CANNOT_ASSESS':"CAN'T TELL"} %}
+  {% include "_nav.html" %}
+
+  <div class="page">
+    <div class="head">
+      <h1>Adjudicate</h1>
+      <div class="subtitle">Set the truth on cases where Netra disagreed with the human auditor. Your verdict becomes the ground truth that measures both.</div>
+    </div>
+
+    <div class="controls">
+      <input class="num-input" id="npull" type="number" value="100" min="1" max="100">
+      <button class="btn-pull" onclick="pull()">Pull disagreements</button>
+      <span class="helper">cap 100 · only cells where Netra ≠ human</span>
+    </div>
+    <div class="note"><span class="ndot"></span>Score blind to who said what — this measures whether the human was off.</div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>FieldSpecialist ID</th><th>Date</th><th>Cell</th><th>Netra said</th><th>Human said</th><th>Reviewer said</th><th>Your verdict</th><th>Photos</th></tr></thead>
+        <tbody id="rows">
+        {% for r in rows %}
+          <tr data-emp="{{ r.emp }}" data-date="{{ r.date }}" data-cell="{{ r.cell_key }}">
+            <td class="id-cell">{{ r.emp }}</td>
+            <td class="date-cell">{{ r.date }}</td>
+            <td class="cell-cell">{{ r.cell }}</td>
+            <td><span class="chip {{ vclass[r.netra] }}">{{ vlabel[r.netra] }}</span></td>
+            <td><span class="chip {{ vclass[r.human] }}">{{ vlabel[r.human] }}</span></td>
+            <td>{% if r.reviewer %}<span class="chip {{ vclass[r.reviewer] }}">{{ vlabel[r.reviewer] }}</span>{% else %}<span class="helper">not reviewed</span>{% endif %}</td>
+            <td><div class="segmented">
+              <button class="seg-btn" data-v="PASS">PASS</button>
+              <button class="seg-btn" data-v="FAIL">FAIL</button>
+              <button class="seg-btn" data-v="CANNOT_ASSESS">CAN'T TELL</button>
+            </div></td>
+            <td><div class="thumbs">
+              {% if r.full_url %}<div class="thumb" onclick="lightbox('{{ r.full_url }}')"><img src="{{ r.full_url }}" alt="full-body" loading="lazy"><span class="tag">full</span></div>{% endif %}
+              {% if r.nails_url %}<div class="thumb" onclick="lightbox('{{ r.nails_url }}')"><img src="{{ r.nails_url }}" alt="nails/face" loading="lazy"><span class="tag">nails</span></div>{% endif %}
+              {% if not r.full_url and not r.nails_url %}<span class="helper">—</span>{% endif %}
+            </div></td>
+          </tr>
+        {% endfor %}
+        {% if not rows %}<tr><td colspan="8" class="empty-tbl">No disagreements pulled yet. Set a count and press “Pull disagreements”.</td></tr>{% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="count"><b id="ndone">0</b> of <b>{{ rows|length }}</b> adjudicated</div>
+    <button class="btn-save" id="save" onclick="save()">Save adjudications</button>
+  </div>
+
+{% include "_lightbox.html" %}
+
+<script>
+  var verdicts={};
+  function key(tr){ return tr.dataset.emp+'|'+tr.dataset.date+'|'+tr.dataset.cell; }
+  document.querySelectorAll('#rows tr[data-emp]').forEach(function(tr){
+    tr.querySelectorAll('.seg-btn').forEach(function(b){
+      b.onclick=function(){
+        tr.querySelectorAll('.seg-btn').forEach(x=>x.classList.remove('active-pass','active-fail','active-cant'));
+        var cls = b.dataset.v==='PASS'?'active-pass':b.dataset.v==='FAIL'?'active-fail':'active-cant';
+        b.classList.add(cls);
+        verdicts[key(tr)]={emp:tr.dataset.emp,date:tr.dataset.date,cell:tr.dataset.cell,truth:b.dataset.v};
+        document.getElementById('ndone').textContent=Object.keys(verdicts).length;
+      };
+    });
+  });
+  function pull(){ var n=document.getElementById('npull').value; window.location.href=(window.__root||'')+'/adjudicate?pull='+n; }
+  function save(){
+    var btn=document.getElementById('save'); btn.disabled=true;
+    fetch((window.__root||'')+'/api/adjudicate/save',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({rows:Object.values(verdicts)})})
+    .then(r=>r.json()).then(j=>{ btn.disabled=false; if(j.ok){ btn.textContent='Saved ✓'; setTimeout(()=>btn.textContent='Save adjudications',1500); } else alert(j.error||'Save failed'); })
+    .catch(e=>{ btn.disabled=false; alert(String(e)); });
+  }
+  window.__root={{ (root or '')|tojson }};
+</script>
+</body></html>

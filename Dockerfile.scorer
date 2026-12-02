@@ -1,0 +1,21 @@
+# Netra SCORER — paired GPT-4o / Decisions audits, distinct from web/Dockerfile.
+# Runs `python -m netra.audit_run ...` as a one-shot job on the VPS, joined to
+# voc-ct_voc-ct-net so its dual-write reaches netra-db by hostname. Triggered by a
+# systemd timer (twice daily). NOT a long-running server.
+FROM python:3.12-slim AS base
+WORKDIR /app
+ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
+
+# Runtime deps for the scorer + dual-write. requirements.txt also carries dev tools
+# (pytest/mypy/ruff) — exclude them from the prod image with grep.
+COPY requirements.txt /app/requirements.txt
+RUN grep -ivE '^(pytest|mypy|ruff)' /app/requirements.txt > /app/req.prod.txt \
+    && pip install -r /app/req.prod.txt \
+    && pip install 'psycopg[binary]'   # dual-write to Postgres (web/ dep, not in scorer manifest)
+
+# Scorer package + the web package (scheduler.run_batch imports web.dual_write).
+COPY netra/ /app/netra/
+COPY web/ /app/web/
+
+# Default: print help. The compose service overrides command with the real run args.
+CMD ["python", "-m", "netra.audit_run", "--help"]

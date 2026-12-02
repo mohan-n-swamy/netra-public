@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "name": "netra-public",
+  "title": "Netra \u2014 Multimodal Vision PPE, Uniform & SOP Compliance Auditor",
+  "description": "AI Multimodal Vision Field Uniform, PPE & SOP Compliance Auditor: 9-cell vision grid, configurable YAML rubric, blur gate, consent controls, and calibration UI.",
+  "license": "MIT",
+  "url": "https://mohan-n-swamy.github.io/repos/netra-public/",
+  "repository": "https://github.com/mohan-n-swamy/netra-public",
+  "documentationUrl": "https://mohan-n-swamy.github.io/repos/netra-public/llms-full.txt",
+  "llmsTxtUrl": "https://mohan-n-swamy.github.io/repos/netra-public/llms.txt",
+  "aiManifestUrl": "https://mohan-n-swamy.github.io/repos/netra-public/ai-manifest.json",
+  "capabilities": [
+    "Declarative `config/rubric.example.yaml` + `netra/rubric_loader.py` supporting custom cell weights and fair `CANNOT_ASSESS` denominator adjustment.",
+    "9-cell multimodal vision scoring engine (`netra/appearance.py`, `netra/audit_run.py`) with idempotent SQLite/PostgreSQL persistence.",
+    "Perceptual hash (`ImageHash`) duplicate/replay detection and strict `MEDIA_URL_ALLOWED_HOSTS` SSRF protection.",
+    "Built-in token & USD daily budget circuit breaker (`netra/cost.py`) and dry-run evaluation mode.",
+    "Flask manager review, cohort analytics, and adjudication UI (`frontend/`)."
+  ],
+  "keywords": [
+    "computer-vision",
+    "multimodal-ai",
+    "compliance-automation",
+    "quality-control",
+    "ppe-detection",
+    "field-operations",
+    "vision-llm",
+    "python",
+    "open-source"
+  ]
+}
