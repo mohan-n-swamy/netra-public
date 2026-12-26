@@ -28,6 +28,8 @@ When it works, you see JSON rubric score output from `bin/netra-demo.py` followe
 
 Prerequisites: Python 3.10+ (with `venv` and `pip`), `make`.
 
+Next: launch the local review dashboard with `.venv/bin/python frontend/server.py` and open `http://127.0.0.1:8790` (override the port with `PORT`).
+
 ## Configure for Your Organization
 
 Set your inputs in `.env` (see `.env.example` for every option):
