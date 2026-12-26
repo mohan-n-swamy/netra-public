@@ -1,5 +1,7 @@
 # Netra — Multimodal Vision PPE, Uniform & SOP Compliance Auditor
 
+[![Start](https://github.com/mohan-n-swamy/netra-public/actions/workflows/start.yml/badge.svg)](https://github.com/mohan-n-swamy/netra-public/actions/workflows/start.yml)
+
 A production multimodal Vision-Language Model (VLM) compliance auditor and human calibration workbench (Python, Flask, SQLite/PostgreSQL, Pillow/ImageHash) that scores workforce check-in or site inspection photos against a declarative YAML rubric with `PASS` / `FAIL` / `CANNOT_ASSESS` fairness, perceptual-hash replay detection, SSRF media guards, and daily USD spend breakers.
 
 ![Netra — Multimodal Vision PPE, Uniform & SOP Compliance Auditor Overview](docs/screens/overview.png)
@@ -18,16 +20,17 @@ Manual QA teams reviewing hundreds of daily uniform, PPE, store-opening, or hygi
 - Built-in token & USD daily budget circuit breaker (`netra/cost.py`) and dry-run evaluation mode.
 - Flask manager review, cohort analytics, and adjudication UI (`frontend/`).
 
-## Quickstart (Under 5 Minutes)
+## Quickstart
 
 ```bash
-git clone https://github.com/mohan-n-swamy/netra-public.git
-cd netra-public
-cp .env.example .env
-python3 bin/netra-demo.py               # run zero-credential declarative rubric & fair-score demo
-pytest -q tests/
-python3 frontend/server.py              # launch local review & cohort dashboard
+git clone https://github.com/mohan-n-swamy/netra-public.git && cd netra-public && make start
 ```
+
+When it works, you see JSON rubric score output from `bin/netra-demo.py` followed by `27 passed` from `pytest`.
+
+Prerequisites: Python 3.10+ (with `venv` and `pip`), `make`.
+
+Next: launch the local review dashboard with `.venv/bin/python frontend/server.py` and open `http://127.0.0.1:8790` (override the port with `PORT`).
 
 ## Configure for Your Organization
 
