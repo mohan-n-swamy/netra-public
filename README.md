@@ -18,16 +18,15 @@ Manual QA teams reviewing hundreds of daily uniform, PPE, store-opening, or hygi
 - Built-in token & USD daily budget circuit breaker (`netra/cost.py`) and dry-run evaluation mode.
 - Flask manager review, cohort analytics, and adjudication UI (`frontend/`).
 
-## Quickstart (Under 5 Minutes)
+## Quickstart
 
 ```bash
-git clone https://github.com/mohan-n-swamy/netra-public.git
-cd netra-public
-cp .env.example .env
-python3 bin/netra-demo.py               # run zero-credential declarative rubric & fair-score demo
-pytest -q tests/
-python3 frontend/server.py              # launch local review & cohort dashboard
+git clone https://github.com/mohan-n-swamy/netra-public.git && cd netra-public && make start
 ```
+
+When it works, you see JSON rubric score output from `bin/netra-demo.py` followed by `27 passed` from `pytest`.
+
+Prerequisites: Python 3.10+ (with `venv` and `pip`), `make`.
 
 ## Configure for Your Organization
 
