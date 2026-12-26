@@ -1,5 +1,7 @@
 # Netra — Multimodal Vision PPE, Uniform & SOP Compliance Auditor
 
+[![Start](https://github.com/mohan-n-swamy/netra-public/actions/workflows/start.yml/badge.svg)](https://github.com/mohan-n-swamy/netra-public/actions/workflows/start.yml)
+
 A production multimodal Vision-Language Model (VLM) compliance auditor and human calibration workbench (Python, Flask, SQLite/PostgreSQL, Pillow/ImageHash) that scores workforce check-in or site inspection photos against a declarative YAML rubric with `PASS` / `FAIL` / `CANNOT_ASSESS` fairness, perceptual-hash replay detection, SSRF media guards, and daily USD spend breakers.
 
 ![Netra — Multimodal Vision PPE, Uniform & SOP Compliance Auditor Overview](docs/screens/overview.png)
